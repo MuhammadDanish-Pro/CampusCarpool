@@ -14,7 +14,7 @@ import java.security.NoSuchAlgorithmException;
  * SHA-256 Hashing guna untuk hashkan password supaya tak nampak
  */
 public class PasswordUtil {
-    public static String hashPasswrd(String plainPassword){
+    public static String hashPassword(String plainPassword){
         try{
             MessageDigest md = MessageDigest.getInstance("SHA-256");
             byte[] hashedBytes = md.digest(plainPassword.getBytes(StandardCharsets.UTF_8));
