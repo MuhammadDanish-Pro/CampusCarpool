@@ -6,8 +6,56 @@ package com.mycompany.campuscarpool.filter;
 
 /**
  *
- * @author LOQ
+ * @author AHMAD DANISH AZHARIN BIN AHMAD JOSLI
  */
-public class AuthFilter {
-    
+
+import com.mycompany.campuscarpool.model.UserModel;
+import jakarta.servlet.Filter;
+import jakarta.servlet.FilterChain;
+import jakarta.servlet.ServletException;
+import jakarta.servlet.ServletRequest;
+import jakarta.servlet.ServletResponse;
+import jakarta.servlet.annotation.WebFilter;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
+import jakarta.servlet.http.HttpSession;
+import java.io.IOException;
+
+@WebFilter(urlPatterns = {"/driver/*", "/passenger/*", "/admin/*"})
+public class AuthFilter implements Filter {
+
+    @Override
+    public void doFilter(ServletRequest req, ServletResponse res, FilterChain chain)
+            throws IOException, ServletException {
+
+        HttpServletRequest request = (HttpServletRequest) req;
+        HttpServletResponse response = (HttpServletResponse) res;
+
+        // Prevent browser caching of protected pages
+        response.setHeader("Cache-Control", "no-cache, no-store, must-revalidate");
+        response.setHeader("Pragma", "no-cache");
+        response.setDateHeader("Expires", 0);
+
+        HttpSession session = request.getSession(false);
+        UserModel user = (session != null) ? (UserModel) session.getAttribute("user") : null;
+
+        if (user == null) {
+            response.sendRedirect(request.getContextPath() + "/login.jsp?error=unauthorized");
+            return;
+        }
+
+        String uri = request.getRequestURI();
+        String role = user.getRole();
+
+        boolean allowed = (uri.contains("/driver/") && "Driver".equals(role))
+                       || (uri.contains("/passenger/") && "Passenger".equals(role))
+                       || (uri.contains("/admin/") && "Security Admin".equals(role));
+
+        if (!allowed) {
+            response.sendError(HttpServletResponse.SC_FORBIDDEN, "Access Denied: Insufficient privileges.");
+            return;
+        }
+
+        chain.doFilter(req, res);
+    }
 }
