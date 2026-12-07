@@ -47,9 +47,9 @@ public class AuthFilter implements Filter {
         String uri = request.getRequestURI();
         String role = user.getRole();
 
-        boolean allowed = (uri.contains("/driver/") && "Driver".equals(role))
-                       || (uri.contains("/passenger/") && "Passenger".equals(role))
-                       || (uri.contains("/admin/") && "Security Admin".equals(role));
+        boolean allowed = (uri.contains("/driver/") && "Driver".equalsIgnoreCase(role))
+                       || (uri.contains("/passenger/") && "Passenger".equalsIgnoreCase(role))
+                       || (uri.contains("/admin/") && "Security Admin".equalsIgnoreCase(role));
 
         if (!allowed) {
             response.sendError(HttpServletResponse.SC_FORBIDDEN, "Access Denied: Insufficient privileges.");

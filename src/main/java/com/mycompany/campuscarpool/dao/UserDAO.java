@@ -63,7 +63,7 @@ public class UserDAO {
                     UserModel user = new UserModel();
                     user.setUserId(rs.getInt("user_id"));
                     user.setFullName(rs.getString("full_name"));
-                    user.setStudentStaffId(rs.getString("student_stff_id"));
+                    user.setStudentStaffId(rs.getString("student_staff_id"));
                     user.setEmail(rs.getString("email"));
                     user.setPhoneNumber(rs.getString("phone_number"));
                     user.setRole(rs.getString("role"));

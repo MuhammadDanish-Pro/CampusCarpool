@@ -9,6 +9,7 @@ import com.mycompany.campuscarpool.model.UserModel;
 import com.mycompany.campuscarpool.util.PasswordUtil;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.WebServlet;
+import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
@@ -19,7 +20,7 @@ import java.sql.SQLException;
  * @author AHMAD DANISH AZHARIN BIN AHMAD JOSLI
  */
 @WebServlet(name = "RegisterServlet", urlPatterns = {"/register"})
-public class RegisterServlet {
+public class RegisterServlet extends HttpServlet{
     
     protected void doGet(HttpServletRequest req, HttpServletResponse res) throws ServletException, IOException{
         req.getRequestDispatcher("register.jsp").forward(req, res);

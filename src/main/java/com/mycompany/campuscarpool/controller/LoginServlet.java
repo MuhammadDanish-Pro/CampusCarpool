@@ -64,13 +64,13 @@ public class LoginServlet extends HttpServlet {
             // Role-based redirect
             String contextPath = request.getContextPath();
             switch (user.getRole()) {
-                case "Driver":
+                case "driver":
                     response.sendRedirect(contextPath + "/driver/dashboard.jsp");
                     break;
-                case "Passenger":
+                case "passenger":
                     response.sendRedirect(contextPath + "/passenger/dashboard.jsp");
                     break;
-                case "Security Admin":
+                case "security admin":
                     response.sendRedirect(contextPath + "/admin/dashboard.jsp");
                     break;
                 default:
