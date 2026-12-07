@@ -22,7 +22,7 @@ public class UserModel implements Serializable{
     }
     
     //Normal contructor
-    public UserModel(int UserId, String fullName, String studentStaffId, String email, String phoneNumber, String passwordHash, String role, Timestamp creaatedAt){
+    public UserModel(int userId, String fullName, String studentStaffId, String email, String phoneNumber, String passwordHash, String role, Timestamp createdAt){
         this.userId = userId;
         this.fullName = fullName;
         this.studentStaffId = studentStaffId;

@@ -5,13 +5,182 @@
 --%>
 
 <%@page contentType="text/html" pageEncoding="UTF-8"%>
+<%@page import="com.mycompany.campuscarpool.model.UserModel"%>
+<%
+    // Verify session attribute key against LoginServlet.java
+    UserModel currentUser = (UserModel) session.getAttribute("user");
+    // Replace getEmail() below with getFullName() / getName() once confirmed in UserModel.java
+    String displayIdentity = (currentUser != null && currentUser.getEmail() != null)
+            ? currentUser.getEmail()
+            : "Passenger";
+%>
 <!DOCTYPE html>
-<html>
-    <head>
-        <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
-        <title>JSP Page</title>
-    </head>
-    <body>
-        <h1>Hello World!</h1>
-    </body>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Passenger Dashboard — CampusCarpool</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <style type="text/tailwindcss">
+        @theme {
+            --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+        }
+    </style>
+</head>
+<body class="min-h-screen bg-zinc-50 font-sans text-zinc-950 antialiased">
+
+    <div class="flex min-h-screen">
+        <!-- Sidebar -->
+        <aside id="sidebar" class="fixed inset-y-0 left-0 z-40 flex w-64 -translate-x-full flex-col border-r border-zinc-200/80 bg-white transition-transform duration-200 lg:static lg:translate-x-0">
+            <div class="flex h-16 items-center gap-2.5 border-b border-zinc-100 px-6">
+                <span class="flex h-7 w-7 items-center justify-center rounded-lg bg-zinc-950 text-white">
+                    <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9A3.7 3.7 0 0 0 2 12v4c0 .6.4 1 1 1h2"/>
+                        <circle cx="7" cy="17" r="2"/><path d="M9 17h6"/><circle cx="17" cy="17" r="2"/>
+                    </svg>
+                </span>
+                <span class="text-sm font-semibold tracking-tight">CampusCarpool</span>
+                <span class="ml-auto rounded-md bg-zinc-100 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-zinc-600">
+                    Passenger
+                </span>
+            </div>
+
+            <nav class="flex-1 space-y-1 p-4 text-sm font-medium">
+                <a href="${pageContext.request.contextPath}/passenger/dashboard.jsp"
+                   class="flex items-center gap-3 rounded-xl bg-zinc-950 px-3.5 py-2.5 text-white">
+                    <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <rect width="7" height="9" x="3" y="3" rx="1"/><rect width="7" height="5" x="14" y="3" rx="1"/><rect width="7" height="9" x="14" y="12" rx="1"/><rect width="7" height="5" x="3" y="16" rx="1"/>
+                    </svg>
+                    Overview
+                </a>
+                <a href="#find-ride"
+                   class="flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-zinc-600 transition-colors hover:bg-zinc-100 hover:text-zinc-950">
+                    <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>
+                    </svg>
+                    Find a Ride
+                </a>
+                <a href="#bookings"
+                   class="flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-zinc-600 transition-colors hover:bg-zinc-100 hover:text-zinc-950">
+                    <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <rect width="18" height="18" x="3" y="4" rx="2"/><line x1="16" x2="16" y1="2" y2="6"/><line x1="8" x2="8" y1="2" y2="6"/><line x1="3" x2="21" y1="10" y2="10"/>
+                    </svg>
+                    My Bookings
+                </a>
+            </nav>
+
+            <div class="border-t border-zinc-100 p-4">
+                <div class="mb-3 rounded-xl bg-zinc-50 px-3.5 py-2.5">
+                    <p class="text-[11px] font-medium text-zinc-400">Signed in as</p>
+                    <p class="truncate text-xs font-semibold text-zinc-900"><%= displayIdentity %></p>
+                </div>
+                <a href="${pageContext.request.contextPath}/logout"
+                   class="flex w-full items-center justify-center gap-2 rounded-xl border border-zinc-200 px-3.5 py-2 text-xs font-semibold text-zinc-700 transition-colors hover:border-red-200 hover:bg-red-50 hover:text-red-700">
+                    <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" x2="9" y1="12" y2="12"/>
+                    </svg>
+                    Sign out
+                </a>
+            </div>
+        </aside>
+
+        <!-- Main Workspace -->
+        <div class="flex flex-1 flex-col">
+            <header class="sticky top-0 z-30 flex h-16 items-center justify-between border-b border-zinc-200/80 bg-white/80 px-6 backdrop-blur-md">
+                <div class="flex items-center gap-3">
+                    <button id="menuToggle" type="button" class="rounded-lg border border-zinc-200 p-2 text-zinc-600 lg:hidden" aria-label="Toggle navigation">
+                        <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="4" x2="20" y1="12" y2="12"/><line x1="4" x2="20" y1="6" y2="6"/><line x1="4" x2="20" y1="18" y2="18"/></svg>
+                    </button>
+                    <h1 class="text-base font-semibold tracking-tight text-zinc-950">Passenger Workspace</h1>
+                </div>
+                <div class="inline-flex items-center gap-2 rounded-full border border-zinc-200 bg-white px-3 py-1 text-xs font-medium text-zinc-600">
+                    <span class="relative flex h-2 w-2">
+                        <span class="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75"></span>
+                        <span class="relative inline-flex h-2 w-2 rounded-full bg-emerald-500"></span>
+                    </span>
+                    Session active
+                </div>
+            </header>
+
+            <main class="mx-auto w-full max-w-5xl flex-1 space-y-8 p-6 lg:p-8">
+                <!-- Quick Search Bar (Ready to wire to SearchRideServlet) -->
+                <section id="find-ride" class="rounded-2xl border border-zinc-200/80 bg-white p-6 shadow-2xs">
+                    <div class="mb-4">
+                        <h2 class="text-sm font-semibold text-zinc-950">Find an upcoming ride</h2>
+                        <p class="mt-0.5 text-xs text-zinc-500">Filter available campus routes by pickup point, destination, and date.</p>
+                    </div>
+                    <form action="#" method="GET" class="grid gap-3 md:grid-cols-12">
+                        <div class="md:col-span-4">
+                            <input type="text" name="origin" placeholder="Pickup location"
+                                   class="w-full rounded-xl border border-zinc-200 bg-zinc-50/50 px-3.5 py-2.5 text-sm text-zinc-950 placeholder:text-zinc-400 focus:border-zinc-950 focus:bg-white focus:outline-none">
+                        </div>
+                        <div class="md:col-span-4">
+                            <input type="text" name="destination" placeholder="Destination"
+                                   class="w-full rounded-xl border border-zinc-200 bg-zinc-50/50 px-3.5 py-2.5 text-sm text-zinc-950 placeholder:text-zinc-400 focus:border-zinc-950 focus:bg-white focus:outline-none">
+                        </div>
+                        <div class="md:col-span-2">
+                            <input type="date" name="date"
+                                   class="w-full rounded-xl border border-zinc-200 bg-zinc-50/50 px-3 py-2.5 text-sm text-zinc-700 focus:border-zinc-950 focus:bg-white focus:outline-none">
+                        </div>
+                        <div class="md:col-span-2">
+                            <button type="submit"
+                                    class="w-full rounded-xl bg-zinc-950 px-4 py-2.5 text-sm font-semibold text-white transition-all hover:bg-zinc-800 active:scale-[0.98]">
+                                Search
+                            </button>
+                        </div>
+                    </form>
+                </section>
+
+                <!-- KPI Strip -->
+                <section class="grid gap-4 sm:grid-cols-3">
+                    <div class="rounded-2xl border border-zinc-200/80 bg-white p-5">
+                        <p class="text-xs font-medium text-zinc-500">Upcoming Bookings</p>
+                        <p class="mt-2 text-2xl font-bold tabular-nums text-zinc-950">0</p>
+                        <p class="mt-1 text-xs text-zinc-400">No confirmed seats yet</p>
+                    </div>
+                    <div class="rounded-2xl border border-zinc-200/80 bg-white p-5">
+                        <p class="text-xs font-medium text-zinc-500">Completed Trips</p>
+                        <p class="mt-2 text-2xl font-bold tabular-nums text-zinc-950">0</p>
+                        <p class="mt-1 text-xs text-zinc-400">Trip history updates automatically</p>
+                    </div>
+                    <div class="rounded-2xl border border-zinc-200/80 bg-white p-5">
+                        <p class="text-xs font-medium text-zinc-500">Account Status</p>
+                        <p class="mt-2 text-2xl font-bold text-emerald-600">Verified</p>
+                        <p class="mt-1 text-xs text-zinc-400">Eligible to reserve rides</p>
+                    </div>
+                </section>
+
+                <!-- Active Bookings Panel -->
+                <section id="bookings" class="rounded-2xl border border-zinc-200/80 bg-white">
+                    <div class="flex items-center justify-between border-b border-zinc-100 px-6 py-4">
+                        <h2 class="text-sm font-semibold text-zinc-950">Your Ride Bookings</h2>
+                        <span class="text-xs font-medium text-zinc-400">Live feed</span>
+                    </div>
+                    <div class="flex flex-col items-center justify-center px-6 py-14 text-center">
+                        <div class="flex h-11 w-11 items-center justify-center rounded-full bg-zinc-100 text-zinc-400">
+                            <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9A3.7 3.7 0 0 0 2 12v4c0 .6.4 1 1 1h2"/>
+                                <circle cx="7" cy="17" r="2"/><path d="M9 17h6"/><circle cx="17" cy="17" r="2"/>
+                            </svg>
+                        </div>
+                        <p class="mt-4 text-sm font-semibold text-zinc-900">No active ride bookings</p>
+                        <p class="mt-1 max-w-sm text-xs leading-relaxed text-zinc-500">
+                            Once your Ride and Booking servlets are connected, reserved trips and pickup statuses will appear here.
+                        </p>
+                    </div>
+                </section>
+            </main>
+        </div>
+    </div>
+
+    <script>
+        const sidebar = document.getElementById('sidebar');
+        document.getElementById('menuToggle').addEventListener('click', () => {
+            sidebar.classList.toggle('-translate-x-full');
+        });
+    </script>
+</body>
 </html>
