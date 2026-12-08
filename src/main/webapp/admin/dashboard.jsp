@@ -1,18 +1,21 @@
 <%-- 
     Document   : dashboard
-    Created on : 1 Dec 2026, 5:30:03 pm
+    Created on : 1 Dec 2026, 5:30:03 pm
     Author     : LOQ
 --%>
 
 <%@page contentType="text/html" pageEncoding="UTF-8"%>
 <%@page import="com.mycompany.campuscarpool.model.UserModel"%>
 <%
-    // Verify session attribute key against LoginServlet.java
     UserModel currentUser = (UserModel) session.getAttribute("user");
-    // Replace getEmail() below with getFullName() / getName() once confirmed in UserModel.java
-    String displayIdentity = (currentUser != null && currentUser.getEmail() != null)
-            ? currentUser.getEmail()
-            : "Administrator";
+    String displayIdentity = "Administrator";
+    if (currentUser != null) {
+        if (currentUser.getFullName() != null && !currentUser.getFullName().isBlank()) {
+            displayIdentity = currentUser.getFullName();
+        } else if (currentUser.getEmail() != null) {
+            displayIdentity = currentUser.getEmail();
+        }
+    }
 %>
 <!DOCTYPE html>
 <html lang="en">
@@ -55,6 +58,13 @@
                     </svg>
                     System Overview
                 </a>
+                <a href="${pageContext.request.contextPath}/admin/pending-drivers"
+                   class="flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-zinc-400 transition-colors hover:bg-white/5 hover:text-white">
+                    <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="m16 11 2 2 4-4"/>
+                    </svg>
+                    Pending Drivers
+                </a>
                 <a href="#users"
                    class="flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-zinc-400 transition-colors hover:bg-white/5 hover:text-white">
                     <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -95,12 +105,18 @@
                     </button>
                     <h1 class="text-base font-semibold tracking-tight text-zinc-950">Administration Console</h1>
                 </div>
-                <div class="inline-flex items-center gap-2 rounded-full border border-zinc-200 bg-white px-3 py-1 text-xs font-medium text-zinc-600">
-                    <span class="relative flex h-2 w-2">
-                        <span class="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75"></span>
-                        <span class="relative inline-flex h-2 w-2 rounded-full bg-emerald-500"></span>
-                    </span>
-                    All services operational
+                <div class="flex items-center gap-3">
+                    <a href="${pageContext.request.contextPath}/admin/pending-drivers"
+                       class="inline-flex items-center gap-2 rounded-xl bg-zinc-950 px-3.5 py-2 text-xs font-semibold text-white transition-colors hover:bg-zinc-800">
+                        Review Driver Applications
+                    </a>
+                    <div class="hidden items-center gap-2 rounded-full border border-zinc-200 bg-white px-3 py-1 text-xs font-medium text-zinc-600 sm:inline-flex">
+                        <span class="relative flex h-2 w-2">
+                            <span class="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75"></span>
+                            <span class="relative inline-flex h-2 w-2 rounded-full bg-emerald-500"></span>
+                        </span>
+                        All services operational
+                    </div>
                 </div>
             </header>
 
@@ -110,7 +126,7 @@
                     <div class="rounded-2xl border border-zinc-200/80 bg-white p-5">
                         <p class="text-xs font-medium text-zinc-500">Registered Users</p>
                         <p class="mt-2 text-2xl font-bold tabular-nums text-zinc-950">--</p>
-                        <p class="mt-1 text-xs text-zinc-400">Bind via AdminServlet</p>
+                        <p class="mt-1 text-xs text-zinc-400">Campus community accounts</p>
                     </div>
                     <div class="rounded-2xl border border-zinc-200/80 bg-white p-5">
                         <p class="text-xs font-medium text-zinc-500">Active Drivers</p>
@@ -122,11 +138,12 @@
                         <p class="mt-2 text-2xl font-bold tabular-nums text-zinc-950">--</p>
                         <p class="mt-1 text-xs text-zinc-400">Scheduled today</p>
                     </div>
-                    <div class="rounded-2xl border border-zinc-200/80 bg-white p-5">
+                    <a href="${pageContext.request.contextPath}/admin/pending-drivers"
+                       class="block rounded-2xl border border-zinc-200/80 bg-white p-5 transition-colors hover:border-zinc-400">
                         <p class="text-xs font-medium text-zinc-500">Pending Reviews</p>
-                        <p class="mt-2 text-2xl font-bold tabular-nums text-zinc-950">0</p>
-                        <p class="mt-1 text-xs text-emerald-600">Queue clear</p>
-                    </div>
+                        <p class="mt-2 text-lg font-bold text-zinc-950">Open Queue &rarr;</p>
+                        <p class="mt-1 text-xs text-amber-600">Inspect driver verifications</p>
+                    </a>
                 </section>
 
                 <!-- User Directory Table Shell -->

@@ -1,18 +1,21 @@
 <%-- 
     Document   : dashboard
-    Created on : 1 Dec 2026, 5:29:16 pm
+    Created on : 1 Dec 2026, 5:29:16 pm
     Author     : LOQ
 --%>
 
 <%@page contentType="text/html" pageEncoding="UTF-8"%>
 <%@page import="com.mycompany.campuscarpool.model.UserModel"%>
 <%
-    // Verify session attribute key against LoginServlet.java
     UserModel currentUser = (UserModel) session.getAttribute("user");
-    // Replace getEmail() below with getFullName() / getName() once confirmed in UserModel.java
-    String displayIdentity = (currentUser != null && currentUser.getEmail() != null)
-            ? currentUser.getEmail()
-            : "Driver";
+    String displayIdentity = "Driver";
+    if (currentUser != null) {
+        if (currentUser.getFullName() != null && !currentUser.getFullName().isBlank()) {
+            displayIdentity = currentUser.getFullName();
+        } else if (currentUser.getEmail() != null) {
+            displayIdentity = currentUser.getEmail();
+        }
+    }
 %>
 <!DOCTYPE html>
 <html lang="en">
@@ -54,6 +57,20 @@
                         <rect width="7" height="9" x="3" y="3" rx="1"/><rect width="7" height="5" x="14" y="3" rx="1"/><rect width="7" height="9" x="14" y="12" rx="1"/><rect width="7" height="5" x="3" y="16" rx="1"/>
                     </svg>
                     Overview
+                </a>
+                <a href="${pageContext.request.contextPath}/driver/submit-documents"
+                   class="flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-zinc-600 transition-colors hover:bg-zinc-100 hover:text-zinc-950">
+                    <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><path d="M12 18v-6"/><path d="m9 15 3-3 3 3"/>
+                    </svg>
+                    Submit Documents
+                </a>
+                <a href="${pageContext.request.contextPath}/driver/approval-status"
+                   class="flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-zinc-600 transition-colors hover:bg-zinc-100 hover:text-zinc-950">
+                    <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10"/><path d="m9 12 2 2 4-4"/>
+                    </svg>
+                    Approval Status
                 </a>
                 <a href="#routes"
                    class="flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-zinc-600 transition-colors hover:bg-zinc-100 hover:text-zinc-950">
@@ -117,12 +134,18 @@
                         <p class="mt-1 text-xs text-zinc-400">Awaiting seat approval</p>
                     </div>
                     <div class="rounded-2xl border border-zinc-200/80 bg-white p-5">
-                        <p class="text-xs font-medium text-zinc-500">Driver Status</p>
-                        <div class="mt-2 flex items-center gap-2">
-                            <span class="h-2 w-2 rounded-full bg-emerald-500"></span>
-                            <p class="text-lg font-bold text-zinc-950">Ready</p>
+                        <p class="text-xs font-medium text-zinc-500">Verification Status</p>
+                        <div class="mt-2 flex items-center justify-between gap-2">
+                            <a href="${pageContext.request.contextPath}/driver/approval-status"
+                               class="text-sm font-bold text-zinc-950 underline decoration-zinc-300 underline-offset-4 hover:decoration-zinc-950">
+                                Check status
+                            </a>
+                            <a href="${pageContext.request.contextPath}/driver/submit-documents"
+                               class="rounded-lg bg-zinc-950 px-2.5 py-1 text-[11px] font-semibold text-white hover:bg-zinc-800">
+                                Submit
+                            </a>
                         </div>
-                        <p class="mt-1 text-xs text-zinc-400">Authenticated session</p>
+                        <p class="mt-1.5 text-xs text-zinc-400">Required before publishing rides</p>
                     </div>
                 </section>
 
@@ -135,7 +158,7 @@
                     <div class="flex flex-col items-center justify-center px-6 py-12 text-center">
                         <p class="text-sm font-semibold text-zinc-900">No rides published yet</p>
                         <p class="mt-1 max-w-sm text-xs leading-relaxed text-zinc-500">
-                            Use "Publish ride" above once your RideServlet is wired up to list departure times, seat counts, and fare splits.
+                            Complete driver verification first, then use "Publish ride" above once Increment 3 is wired up to list departure times, seat counts, and fare splits.
                         </p>
                     </div>
                 </section>
@@ -154,7 +177,7 @@
         </div>
     </div>
 
-    <!-- Publish Ride Modal Shell (Wire action to future RideServlet) -->
+    <!-- Publish Ride Modal Shell (Wire action to Increment 3 RouteServlet) -->
     <div id="rideModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-zinc-950/40 p-4 backdrop-blur-xs">
         <div class="w-full max-w-md rounded-2xl border border-zinc-200 bg-white p-6 shadow-2xl">
             <div class="flex items-center justify-between">
@@ -183,7 +206,7 @@
                     <div>
                         <label class="block text-xs font-semibold uppercase tracking-wider text-zinc-600">Seats</label>
                         <input type="number" name="seats" min="1" max="6" value="3" required
-                               class="mt-1.5 w-full rounded-xl border border-zinc-200 px-3.5 py-2 text-sm focus:border-zinc-950 focus:outline-none">
+                               class="mt-1.5 w-full rounded-xl border border-zinc-200 px-3 py-2 text-sm focus:border-zinc-950 focus:outline-none">
                     </div>
                 </div>
                 <div class="flex justify-end gap-2 pt-2">

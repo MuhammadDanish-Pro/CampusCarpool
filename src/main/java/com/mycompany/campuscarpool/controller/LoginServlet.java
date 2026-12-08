@@ -70,7 +70,7 @@ public class LoginServlet extends HttpServlet {
                 case "passenger":
                     response.sendRedirect(contextPath + "/passenger/dashboard.jsp");
                     break;
-                case "security admin":
+                case "security_admin":
                     response.sendRedirect(contextPath + "/admin/dashboard.jsp");
                     break;
                 default:
