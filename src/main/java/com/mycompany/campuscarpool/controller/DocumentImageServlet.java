@@ -31,8 +31,7 @@ public class DocumentImageServlet extends HttpServlet {
     private final DriverApplicationDAO dao = new DriverApplicationDAO();
 
     @Override
-    protected void doGet(HttpServletRequest request, HttpServletResponse response)
-            throws ServletException, IOException {
+    protected void doGet(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
 
         HttpSession session = request.getSession(false);
         UserModel currentUser = (session != null) ? (UserModel) session.getAttribute("user") : null;

@@ -27,8 +27,7 @@ public class ApproveRejectServlet extends HttpServlet {
     private final DriverApplicationDAO dao = new DriverApplicationDAO();
 
     @Override
-    protected void doPost(HttpServletRequest request, HttpServletResponse response)
-            throws ServletException, IOException {
+    protected void doPost(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
 
         HttpSession session = request.getSession(false);
         UserModel adminUser = (UserModel) session.getAttribute("user");

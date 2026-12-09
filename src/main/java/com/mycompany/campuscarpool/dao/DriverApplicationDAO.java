@@ -19,7 +19,7 @@ import java.util.List;
 
 public class DriverApplicationDAO {
 
-    // UC3 (Ex3): Check if driver already has a Pending or Approved application
+    //UC3 (Ex3): Check if driver already has a Pending or Approved application
     public boolean hasActiveApplication(int driverId) throws SQLException {
         String sql = "SELECT COUNT(*) FROM driver_applications WHERE driver_id = ? AND status IN ('Pending', 'Approved')";
         try (Connection conn = DBConnection.getConnection();
@@ -31,7 +31,7 @@ public class DriverApplicationDAO {
         }
     }
 
-    // Helper for Increment 3 (UC5): Verify if driver has an Approved application
+    //Helper for Increment 3 (UC5): Verify if driver has an Approved application
     public boolean isDriverApproved(int driverId) throws SQLException {
         String sql = "SELECT COUNT(*) FROM driver_applications WHERE driver_id = ? AND status = 'Approved'";
         try (Connection conn = DBConnection.getConnection();
@@ -43,7 +43,7 @@ public class DriverApplicationDAO {
         }
     }
 
-    // UC3: Insert new driver verification application with status 'Pending'
+    //UC3: Insert new driver verification application with status 'Pending'
     public boolean submitApplication(DriverApplicationModel app) throws SQLException {
         String sql = "INSERT INTO driver_applications (driver_id, license_number, license_image_path, vehicle_plate_number, vehicle_model, vehicle_color, vehicle_registration_image_path, status) VALUES (?, ?, ?, ?, ?, ?, ?, 'Pending')";
         try (Connection conn = DBConnection.getConnection();
@@ -59,7 +59,7 @@ public class DriverApplicationDAO {
         }
     }
 
-    // UC4: Get the latest application submitted by a specific driver
+    //UC4: Get the latest application submitted by a specific driver
     public DriverApplicationModel getLatestByDriver(int driverId) throws SQLException {
         String sql = "SELECT da.*, u.full_name AS driver_name, u.student_staff_id, u.email AS driver_email, u.phone_number AS driver_phone, rev.full_name AS reviewer_name "
                    + "FROM driver_applications da "
@@ -79,7 +79,7 @@ public class DriverApplicationDAO {
         return null;
     }
 
-    // UC14: Get all pending driver applications for Security Admin
+    //UC14: Get all pending driver applications for Security Admin
     public List<DriverApplicationModel> findPendingApplications() throws SQLException {
         List<DriverApplicationModel> list = new ArrayList<>();
         String sql = "SELECT da.*, u.full_name AS driver_name, u.student_staff_id, u.email AS driver_email, u.phone_number AS driver_phone, rev.full_name AS reviewer_name "
@@ -98,7 +98,7 @@ public class DriverApplicationDAO {
         return list;
     }
 
-    // UC14 & UC13: Get full details of a single application by ID
+    //UC14 and UC13: Get full details of a single application by ID
     public DriverApplicationModel findById(int applicationId) throws SQLException {
         String sql = "SELECT da.*, u.full_name AS driver_name, u.student_staff_id, u.email AS driver_email, u.phone_number AS driver_phone, rev.full_name AS reviewer_name "
                    + "FROM driver_applications da "
@@ -117,7 +117,7 @@ public class DriverApplicationDAO {
         return null;
     }
 
-    // UC13: Atomically approve a Pending application (returns false if already processed)
+    //UC13: Atomically approve a Pending application (returns false if already processed)
     public boolean approveApplication(int applicationId, int adminId) throws SQLException {
         String sql = "UPDATE driver_applications SET status = 'Approved', rejection_reason = NULL, reviewed_by = ?, reviewed_at = NOW() WHERE application_id = ? AND status = 'Pending'";
         try (Connection conn = DBConnection.getConnection();
@@ -128,7 +128,7 @@ public class DriverApplicationDAO {
         }
     }
 
-    // UC13: Atomically reject a Pending application with a reason (returns false if already processed)
+    //UC13: Atomically reject a Pending application with a reason (returns false if already processed)
     public boolean rejectApplication(int applicationId, int adminId, String rejectionReason) throws SQLException {
         String sql = "UPDATE driver_applications SET status = 'Rejected', rejection_reason = ?, reviewed_by = ?, reviewed_at = NOW() WHERE application_id = ? AND status = 'Pending'";
         try (Connection conn = DBConnection.getConnection();
@@ -140,7 +140,7 @@ public class DriverApplicationDAO {
         }
     }
 
-    // Helper: Map ResultSet row to DriverApplicationModel bean
+    //Helper: Map ResultSet row to DriverApplicationModel bean
     private DriverApplicationModel mapRow(ResultSet rs) throws SQLException {
         DriverApplicationModel app = new DriverApplicationModel();
         app.setApplicationId(rs.getInt("application_id"));

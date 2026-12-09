@@ -37,9 +37,11 @@ public class DriverApplicationModel implements Serializable {
     private String driverPhone;
     private String reviewerName;
 
+    //Zero argument constructor
     public DriverApplicationModel() {
     }
 
+    //Setter and getter methods
     public int getApplicationId() {
         return applicationId;
     }

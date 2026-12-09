@@ -27,8 +27,7 @@ public class ViewPendingDriversServlet extends HttpServlet {
     private final DriverApplicationDAO dao = new DriverApplicationDAO();
 
     @Override
-    protected void doGet(HttpServletRequest request, HttpServletResponse response)
-            throws ServletException, IOException {
+    protected void doGet(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
 
         HttpSession session = request.getSession(false);
         if (session != null) {
@@ -79,8 +78,7 @@ public class ViewPendingDriversServlet extends HttpServlet {
         }
     }
 
-    private void loadPendingListAndForward(HttpServletRequest request, HttpServletResponse response)
-            throws SQLException, ServletException, IOException {
+    private void loadPendingListAndForward(HttpServletRequest request, HttpServletResponse response) throws SQLException, ServletException, IOException {
         List<DriverApplicationModel> pendingList = dao.findPendingApplications();
         request.setAttribute("pendingList", pendingList);
         if (pendingList.isEmpty()) {
