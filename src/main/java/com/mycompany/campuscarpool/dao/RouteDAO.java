@@ -1,0 +1,240 @@
+/*
+ * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
+ * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
+ */
+package com.mycompany.campuscarpool.dao;
+
+/**
+ *
+ * @author LOQ
+ */
+
+import com.mycompany.campuscarpool.model.RouteModel;
+import java.sql.Connection;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.util.ArrayList;
+import java.util.List;
+
+public class RouteDAO {
+
+    // UC5: Create a new route (available_seats starts equal to total_seats, status = 'Active')
+    public boolean createRoute(RouteModel route) throws SQLException {
+        String sql = "INSERT INTO routes "
+                   + "(driver_id, origin, destination, departure_date, departure_time, total_seats, available_seats, fare, status) "
+                   + "VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'Active')";
+        try (Connection conn = DBConnection.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setInt(1, route.getDriverId());
+            ps.setString(2, route.getOrigin());
+            ps.setString(3, route.getDestination());
+            ps.setDate(4, route.getDepartureDate());
+            ps.setTime(5, route.getDepartureTime());
+            ps.setInt(6, route.getTotalSeats());
+            ps.setInt(7, route.getTotalSeats());
+            ps.setBigDecimal(8, route.getFare());
+            return ps.executeUpdate() > 0;
+        }
+    }
+
+    // UC6: Retrieve all non-deleted routes belonging to a specific driver, sorted by departure date & time
+    public List<RouteModel> findByDriver(int driverId) throws SQLException {
+        List<RouteModel> routes = new ArrayList<>();
+        String sql = "SELECT r.*, "
+                   + "(SELECT COUNT(*) FROM bookings b WHERE b.route_id = r.route_id AND b.status = 'Confirmed') AS booked_seats "
+                   + "FROM routes r "
+                   + "WHERE r.driver_id = ? AND r.status != 'Deleted' "
+                   + "ORDER BY r.departure_date ASC, r.departure_time ASC";
+        try (Connection conn = DBConnection.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setInt(1, driverId);
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    routes.add(mapRow(rs));
+                }
+            }
+        }
+        return routes;
+    }
+
+    // UC7 & UC8: Retrieve a single route only if it belongs to the logged-in driver (prevents IDOR)
+    public RouteModel findByIdAndDriver(int routeId, int driverId) throws SQLException {
+        String sql = "SELECT r.*, "
+                   + "(SELECT COUNT(*) FROM bookings b WHERE b.route_id = r.route_id AND b.status = 'Confirmed') AS booked_seats "
+                   + "FROM routes r "
+                   + "WHERE r.route_id = ? AND r.driver_id = ? AND r.status != 'Deleted'";
+        try (Connection conn = DBConnection.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setInt(1, routeId);
+            ps.setInt(2, driverId);
+            try (ResultSet rs = ps.executeQuery()) {
+                if (rs.next()) {
+                    return mapRow(rs);
+                }
+            }
+        }
+        return null;
+    }
+
+    // Helper: Count active confirmed bookings for a route
+    public int countConfirmedBookings(int routeId) throws SQLException {
+        String sql = "SELECT COUNT(*) FROM bookings WHERE route_id = ? AND status = 'Confirmed'";
+        try (Connection conn = DBConnection.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setInt(1, routeId);
+            try (ResultSet rs = ps.executeQuery()) {
+                return rs.next() ? rs.getInt(1) : 0;
+            }
+        }
+    }
+
+    // UC7: Atomically validate booked seats and update route details inside a transaction
+    // Returns: "OK", "NOT_FOUND", or "SEATS_BELOW_BOOKED:<count>"
+    public String updateRoute(RouteModel route) throws SQLException {
+        String lockRouteSql = "SELECT route_id FROM routes WHERE route_id = ? AND driver_id = ? AND status != 'Deleted' FOR UPDATE";
+        String countBookedSql = "SELECT COUNT(*) FROM bookings WHERE route_id = ? AND status = 'Confirmed'";
+        String updateSql = "UPDATE routes "
+                         + "SET origin = ?, destination = ?, departure_date = ?, departure_time = ?, "
+                         + "total_seats = ?, available_seats = ?, fare = ? "
+                         + "WHERE route_id = ? AND driver_id = ? AND status != 'Deleted'";
+
+        try (Connection conn = DBConnection.getConnection()) {
+            conn.setAutoCommit(false);
+            try {
+                // 1. Verify route exists and belongs to driver
+                try (PreparedStatement psLock = conn.prepareStatement(lockRouteSql)) {
+                    psLock.setInt(1, route.getRouteId());
+                    psLock.setInt(2, route.getDriverId());
+                    try (ResultSet rs = psLock.executeQuery()) {
+                        if (!rs.next()) {
+                            conn.rollback();
+                            return "NOT_FOUND";
+                        }
+                    }
+                }
+
+                // 2. Check confirmed bookings count so total_seats never drops below booked seats
+                int bookedSeats = 0;
+                try (PreparedStatement psCount = conn.prepareStatement(countBookedSql)) {
+                    psCount.setInt(1, route.getRouteId());
+                    try (ResultSet rs = psCount.executeQuery()) {
+                        if (rs.next()) {
+                            bookedSeats = rs.getInt(1);
+                        }
+                    }
+                }
+
+                if (route.getTotalSeats() < bookedSeats) {
+                    conn.rollback();
+                    return "SEATS_BELOW_BOOKED:" + bookedSeats;
+                }
+
+                int newAvailableSeats = route.getTotalSeats() - bookedSeats;
+
+                // 3. Apply update
+                try (PreparedStatement psUpdate = conn.prepareStatement(updateSql)) {
+                    psUpdate.setString(1, route.getOrigin());
+                    psUpdate.setString(2, route.getDestination());
+                    psUpdate.setDate(3, route.getDepartureDate());
+                    psUpdate.setTime(4, route.getDepartureTime());
+                    psUpdate.setInt(5, route.getTotalSeats());
+                    psUpdate.setInt(6, newAvailableSeats);
+                    psUpdate.setBigDecimal(7, route.getFare());
+                    psUpdate.setInt(8, route.getRouteId());
+                    psUpdate.setInt(9, route.getDriverId());
+                    psUpdate.executeUpdate();
+                }
+
+                conn.commit();
+                return "OK";
+            } catch (SQLException e) {
+                conn.rollback();
+                throw e;
+            } finally {
+                conn.setAutoCommit(true);
+            }
+        }
+    }
+
+    // UC8: Atomically check bookings and delete route (hard delete if unreferenced, soft delete if only cancelled bookings exist)
+    public boolean deleteRoute(int routeId, int driverId) throws SQLException {
+        String lockRouteSql = "SELECT route_id FROM routes WHERE route_id = ? AND driver_id = ? AND status != 'Deleted' FOR UPDATE";
+        String countConfirmedSql = "SELECT COUNT(*) FROM bookings WHERE route_id = ? AND status = 'Confirmed'";
+        String countAnySql = "SELECT COUNT(*) FROM bookings WHERE route_id = ?";
+        String hardDeleteSql = "DELETE FROM routes WHERE route_id = ? AND driver_id = ?";
+        String softDeleteSql = "UPDATE routes SET status = 'Deleted' WHERE route_id = ? AND driver_id = ?";
+
+        try (Connection conn = DBConnection.getConnection()) {
+            conn.setAutoCommit(false);
+            try {
+                // 1. Verify route exists and belongs to driver
+                try (PreparedStatement psLock = conn.prepareStatement(lockRouteSql)) {
+                    psLock.setInt(1, routeId);
+                    psLock.setInt(2, driverId);
+                    try (ResultSet rs = psLock.executeQuery()) {
+                        if (!rs.next()) {
+                            conn.rollback();
+                            return false;
+                        }
+                    }
+                }
+
+                // 2. UC8 Ex1: Block deletion if route has any Confirmed passenger booking
+                try (PreparedStatement psConfirmed = conn.prepareStatement(countConfirmedSql)) {
+                    psConfirmed.setInt(1, routeId);
+                    try (ResultSet rs = psConfirmed.executeQuery()) {
+                        if (rs.next() && rs.getInt(1) > 0) {
+                            conn.rollback();
+                            return false;
+                        }
+                    }
+                }
+
+                // 3. Check if historical Cancelled bookings reference this route (fk_bookings_route is ON DELETE RESTRICT)
+                boolean hasHistoricalBookings = false;
+                try (PreparedStatement psAny = conn.prepareStatement(countAnySql)) {
+                    psAny.setInt(1, routeId);
+                    try (ResultSet rs = psAny.executeQuery()) {
+                        hasHistoricalBookings = rs.next() && rs.getInt(1) > 0;
+                    }
+                }
+
+                // 4. Hard delete if clean; soft delete if historical cancelled rows exist
+                String sqlToRun = hasHistoricalBookings ? softDeleteSql : hardDeleteSql;
+                int rowsAffected;
+                try (PreparedStatement psDel = conn.prepareStatement(sqlToRun)) {
+                    psDel.setInt(1, routeId);
+                    psDel.setInt(2, driverId);
+                    rowsAffected = psDel.executeUpdate();
+                }
+
+                conn.commit();
+                return rowsAffected > 0;
+            } catch (SQLException e) {
+                conn.rollback();
+                throw e;
+            } finally {
+                conn.setAutoCommit(true);
+            }
+        }
+    }
+
+    // Helper: Map ResultSet row to RouteModel JavaBean
+    private RouteModel mapRow(ResultSet rs) throws SQLException {
+        RouteModel route = new RouteModel();
+        route.setRouteId(rs.getInt("route_id"));
+        route.setDriverId(rs.getInt("driver_id"));
+        route.setOrigin(rs.getString("origin"));
+        route.setDestination(rs.getString("destination"));
+        route.setDepartureDate(rs.getDate("departure_date"));
+        route.setDepartureTime(rs.getTime("departure_time"));
+        route.setTotalSeats(rs.getInt("total_seats"));
+        route.setAvailableSeats(rs.getInt("available_seats"));
+        route.setFare(rs.getBigDecimal("fare"));
+        route.setStatus(rs.getString("status"));
+        route.setCreatedAt(rs.getTimestamp("created_at"));
+        route.setBookedSeats(rs.getInt("booked_seats"));
+        return route;
+    }
+}

@@ -72,19 +72,19 @@
                     </svg>
                     Approval Status
                 </a>
-                <a href="#routes"
+                <a href="${pageContext.request.contextPath}/driver/routes"
                    class="flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-zinc-600 transition-colors hover:bg-zinc-100 hover:text-zinc-950">
                     <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                         <circle cx="6" cy="19" r="3"/><path d="M9 19h8.5a3.5 3.5 0 0 0 0-7h-11a3.5 3.5 0 0 1 0-7H15"/><circle cx="18" cy="5" r="3"/>
                     </svg>
                     Published Rides
                 </a>
-                <a href="#requests"
+                <a href="${pageContext.request.contextPath}/driver/create-route"
                    class="flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-zinc-600 transition-colors hover:bg-zinc-100 hover:text-zinc-950">
                     <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                        <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+                        <circle cx="12" cy="12" r="10"/><line x1="12" x2="12" y1="8" y2="16"/><line x1="8" x2="16" y1="12" y2="12"/>
                     </svg>
-                    Passenger Requests
+                    Create Route
                 </a>
             </nav>
 
@@ -113,25 +113,34 @@
                     <h1 class="text-base font-semibold tracking-tight text-zinc-950">Driver Operations</h1>
                 </div>
 
-                <button type="button" id="openRideModal"
-                        class="inline-flex items-center gap-2 rounded-xl bg-zinc-950 px-4 py-2 text-xs font-semibold text-white shadow-xs transition-all hover:bg-zinc-800 active:scale-[0.98]">
+                <a href="${pageContext.request.contextPath}/driver/create-route"
+                   class="inline-flex items-center gap-2 rounded-xl bg-zinc-950 px-4 py-2 text-xs font-semibold text-white shadow-xs transition-all hover:bg-zinc-800 active:scale-[0.98]">
                     <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="12" x2="12" y1="5" y2="19"/><line x1="5" x2="19" y1="12" y2="12"/></svg>
                     Publish ride
-                </button>
+                </a>
             </header>
 
             <main class="mx-auto w-full max-w-5xl flex-1 space-y-8 p-6 lg:p-8">
-                <!-- KPI Cards -->
+                <!-- Quick Access Cards -->
                 <section class="grid gap-4 sm:grid-cols-3">
                     <div class="rounded-2xl border border-zinc-200/80 bg-white p-5">
-                        <p class="text-xs font-medium text-zinc-500">Active Routes</p>
-                        <p class="mt-2 text-2xl font-bold tabular-nums text-zinc-950">0</p>
-                        <p class="mt-1 text-xs text-zinc-400">Open for campus bookings</p>
+                        <p class="text-xs font-medium text-zinc-500">Route Management</p>
+                        <div class="mt-2 flex items-center justify-between gap-2">
+                            <a href="${pageContext.request.contextPath}/driver/routes"
+                               class="text-sm font-bold text-zinc-950 underline decoration-zinc-300 underline-offset-4 hover:decoration-zinc-950">
+                                View routes
+                            </a>
+                            <a href="${pageContext.request.contextPath}/driver/create-route"
+                               class="rounded-lg bg-zinc-950 px-2.5 py-1 text-[11px] font-semibold text-white hover:bg-zinc-800">
+                                New
+                            </a>
+                        </div>
+                        <p class="mt-1.5 text-xs text-zinc-400">Create, edit, or delete trips</p>
                     </div>
                     <div class="rounded-2xl border border-zinc-200/80 bg-white p-5">
                         <p class="text-xs font-medium text-zinc-500">Pending Requests</p>
                         <p class="mt-2 text-2xl font-bold tabular-nums text-zinc-950">0</p>
-                        <p class="mt-1 text-xs text-zinc-400">Awaiting seat approval</p>
+                        <p class="mt-1 text-xs text-zinc-400">Passenger bookings open in Increment 4</p>
                     </div>
                     <div class="rounded-2xl border border-zinc-200/80 bg-white p-5">
                         <p class="text-xs font-medium text-zinc-500">Verification Status</p>
@@ -153,71 +162,40 @@
                 <section id="routes" class="rounded-2xl border border-zinc-200/80 bg-white">
                     <div class="flex items-center justify-between border-b border-zinc-100 px-6 py-4">
                         <h2 class="text-sm font-semibold text-zinc-950">Published Rides</h2>
-                        <span class="text-xs font-medium text-zinc-400">Schedule</span>
+                        <a href="${pageContext.request.contextPath}/driver/routes"
+                           class="text-xs font-semibold text-zinc-700 underline decoration-zinc-300 underline-offset-4 hover:text-zinc-950 hover:decoration-zinc-950">
+                            Manage all routes
+                        </a>
                     </div>
                     <div class="flex flex-col items-center justify-center px-6 py-12 text-center">
-                        <p class="text-sm font-semibold text-zinc-900">No rides published yet</p>
+                        <p class="text-sm font-semibold text-zinc-900">Manage your travel schedule</p>
                         <p class="mt-1 max-w-sm text-xs leading-relaxed text-zinc-500">
-                            Complete driver verification first, then use "Publish ride" above once Increment 3 is wired up to list departure times, seat counts, and fare splits.
+                            View, update, or remove your posted carpool routes, or publish a new trip once your driver verification is approved by Campus Security.
                         </p>
+                        <div class="mt-5 flex flex-wrap justify-center gap-2">
+                            <a href="${pageContext.request.contextPath}/driver/routes"
+                               class="rounded-xl border border-zinc-200 bg-white px-4 py-2 text-xs font-semibold text-zinc-700 transition-colors hover:bg-zinc-50">
+                                View my routes
+                            </a>
+                            <a href="${pageContext.request.contextPath}/driver/create-route"
+                               class="rounded-xl bg-zinc-950 px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-zinc-800">
+                                Create route
+                            </a>
+                        </div>
                     </div>
                 </section>
 
                 <!-- Passenger Requests -->
                 <section id="requests" class="rounded-2xl border border-zinc-200/80 bg-white">
                     <div class="flex items-center justify-between border-b border-zinc-100 px-6 py-4">
-                        <h2 class="text-sm font-semibold text-zinc-950">Incoming Passenger Requests</h2>
-                        <span class="rounded-full bg-zinc-100 px-2.5 py-0.5 text-[11px] font-medium text-zinc-600">0 pending</span>
+                        <h2 class="text-sm font-semibold text-zinc-950">Incoming Passenger Bookings</h2>
+                        <span class="rounded-full bg-zinc-100 px-2.5 py-0.5 text-[11px] font-medium text-zinc-600">0 active</span>
                     </div>
                     <div class="px-6 py-10 text-center text-xs text-zinc-500">
-                        No seat requests waiting for approval.
+                        Passenger route discovery and seat bookings will be integrated in Increment 4.
                     </div>
                 </section>
             </main>
-        </div>
-    </div>
-
-    <!-- Publish Ride Modal Shell (Wire action to Increment 3 RouteServlet) -->
-    <div id="rideModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-zinc-950/40 p-4 backdrop-blur-xs">
-        <div class="w-full max-w-md rounded-2xl border border-zinc-200 bg-white p-6 shadow-2xl">
-            <div class="flex items-center justify-between">
-                <h3 class="text-base font-semibold text-zinc-950">Publish a new ride</h3>
-                <button type="button" id="closeRideModal" class="rounded-lg p-1 text-zinc-400 hover:bg-zinc-100 hover:text-zinc-700" aria-label="Close modal">
-                    <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" x2="6" y1="6" y2="18"/><line x1="6" x2="18" y1="6" y2="18"/></svg>
-                </button>
-            </div>
-            <form action="#" method="POST" class="mt-5 space-y-4">
-                <div>
-                    <label class="block text-xs font-semibold uppercase tracking-wider text-zinc-600">Origin</label>
-                    <input type="text" name="origin" required placeholder="Departure point"
-                           class="mt-1.5 w-full rounded-xl border border-zinc-200 px-3.5 py-2 text-sm focus:border-zinc-950 focus:outline-none">
-                </div>
-                <div>
-                    <label class="block text-xs font-semibold uppercase tracking-wider text-zinc-600">Destination</label>
-                    <input type="text" name="destination" required placeholder="Campus destination"
-                           class="mt-1.5 w-full rounded-xl border border-zinc-200 px-3.5 py-2 text-sm focus:border-zinc-950 focus:outline-none">
-                </div>
-                <div class="grid grid-cols-2 gap-3">
-                    <div>
-                        <label class="block text-xs font-semibold uppercase tracking-wider text-zinc-600">Departure</label>
-                        <input type="datetime-local" name="departureTime" required
-                               class="mt-1.5 w-full rounded-xl border border-zinc-200 px-3 py-2 text-sm focus:border-zinc-950 focus:outline-none">
-                    </div>
-                    <div>
-                        <label class="block text-xs font-semibold uppercase tracking-wider text-zinc-600">Seats</label>
-                        <input type="number" name="seats" min="1" max="6" value="3" required
-                               class="mt-1.5 w-full rounded-xl border border-zinc-200 px-3 py-2 text-sm focus:border-zinc-950 focus:outline-none">
-                    </div>
-                </div>
-                <div class="flex justify-end gap-2 pt-2">
-                    <button type="button" id="cancelRideModal" class="rounded-xl border border-zinc-200 px-4 py-2 text-xs font-semibold text-zinc-700 hover:bg-zinc-50">
-                        Cancel
-                    </button>
-                    <button type="submit" class="rounded-xl bg-zinc-950 px-4 py-2 text-xs font-semibold text-white hover:bg-zinc-800">
-                        Save route
-                    </button>
-                </div>
-            </form>
         </div>
     </div>
 
@@ -226,15 +204,6 @@
         document.getElementById('menuToggle').addEventListener('click', () => {
             sidebar.classList.toggle('-translate-x-full');
         });
-
-        const modal = document.getElementById('rideModal');
-        const toggleModal = (show) => {
-            modal.classList.toggle('hidden', !show);
-            modal.classList.toggle('flex', show);
-        };
-        document.getElementById('openRideModal').addEventListener('click', () => toggleModal(true));
-        document.getElementById('closeRideModal').addEventListener('click', () => toggleModal(false));
-        document.getElementById('cancelRideModal').addEventListener('click', () => toggleModal(false));
     </script>
 </body>
 </html>
