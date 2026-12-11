@@ -1,0 +1,165 @@
+<%-- 
+    Document   : routes
+    Created on : 11 Dec 2026, 4:07:05 pm
+    Author     : LOQ
+--%>
+
+<%@page contentType="text/html" pageEncoding="UTF-8"%>
+<%@taglib prefix="c" uri="jakarta.tags.core"%>
+<%@taglib prefix="fmt" uri="jakarta.tags.fmt"%>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ride Monitoring — CampusCarpool Admin</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <style type="text/tailwindcss">
+        @theme {
+            --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+        }
+    </style>
+</head>
+<body class="min-h-screen bg-zinc-50 font-sans text-zinc-950 antialiased">
+
+    <div class="flex min-h-screen">
+        <!-- Admin Sidebar -->
+        <aside id="sidebar" class="fixed inset-y-0 left-0 z-40 flex w-64 -translate-x-full flex-col border-r border-zinc-200/80 bg-zinc-950 text-zinc-300 transition-transform duration-200 lg:static lg:translate-x-0">
+            <div class="flex h-16 items-center gap-2.5 border-b border-white/10 px-6">
+                <span class="flex h-7 w-7 items-center justify-center rounded-lg bg-white text-zinc-950">
+                    <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10"/></svg>
+                </span>
+                <span class="text-sm font-semibold tracking-tight text-white">CampusCarpool</span>
+                <span class="ml-auto rounded-md bg-white/10 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-zinc-200">
+                    Admin
+                </span>
+            </div>
+
+            <nav class="flex-1 space-y-1 p-4 text-sm font-medium">
+                <a href="${pageContext.request.contextPath}/admin/dashboard.jsp"
+                   class="flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-zinc-400 transition-colors hover:bg-white/5 hover:text-white">
+                    System Overview
+                </a>
+                <a href="${pageContext.request.contextPath}/admin/pending-drivers"
+                   class="flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-zinc-400 transition-colors hover:bg-white/5 hover:text-white">
+                    Pending Drivers
+                </a>
+                <a href="${pageContext.request.contextPath}/admin/routes"
+                   class="flex items-center gap-3 rounded-xl bg-white/10 px-3.5 py-2.5 text-white">
+                    Ride Monitoring
+                </a>
+                <a href="${pageContext.request.contextPath}/admin/report"
+                   class="flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-zinc-400 transition-colors hover:bg-white/5 hover:text-white">
+                    System Report
+                </a>
+            </nav>
+
+            <div class="border-t border-white/10 p-4">
+                <div class="mb-3 rounded-xl bg-white/5 px-3.5 py-2.5">
+                    <p class="text-[11px] font-medium text-zinc-500">Administrator</p>
+                    <p class="truncate text-xs font-semibold text-white">
+                        <c:out value="${not empty sessionScope.user.fullName ? sessionScope.user.fullName : sessionScope.user.email}"/>
+                    </p>
+                </div>
+                <a href="${pageContext.request.contextPath}/logout"
+                   class="flex w-full items-center justify-center gap-2 rounded-xl border border-white/10 px-3.5 py-2 text-xs font-semibold text-zinc-300 transition-colors hover:border-red-500/40 hover:bg-red-500/10 hover:text-red-300">
+                    Sign out
+                </a>
+            </div>
+        </aside>
+
+        <!-- Main Workspace -->
+        <div class="flex flex-1 flex-col">
+            <header class="sticky top-0 z-30 flex h-16 items-center justify-between border-b border-zinc-200/80 bg-white/80 px-6 backdrop-blur-md">
+                <div class="flex items-center gap-3">
+                    <button id="menuToggle" type="button" class="rounded-lg border border-zinc-200 p-2 text-zinc-600 lg:hidden" aria-label="Toggle navigation">
+                        <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="4" x2="20" y1="12" y2="12"/><line x1="4" x2="20" y1="6" y2="6"/><line x1="4" x2="20" y1="18" y2="18"/></svg>
+                    </button>
+                    <h1 class="text-base font-semibold tracking-tight text-zinc-950">Ride Monitoring</h1>
+                </div>
+                <a href="${pageContext.request.contextPath}/admin/report"
+                   class="inline-flex items-center gap-2 rounded-xl bg-zinc-950 px-3.5 py-2 text-xs font-semibold text-white transition-colors hover:bg-zinc-800">
+                    View Analytics Report
+                </a>
+            </header>
+
+            <main class="mx-auto w-full max-w-6xl flex-1 space-y-6 p-6 lg:p-8">
+                <div>
+                    <h2 class="text-xl font-bold tracking-tight text-zinc-950">All Published Campus Routes</h2>
+                    <p class="mt-1 text-sm text-zinc-500">Inspect posted carpool routes, driver vehicle plates, and seat occupancy across campus.</p>
+                </div>
+
+                <div class="overflow-hidden rounded-2xl border border-zinc-200/80 bg-white shadow-xs">
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left text-sm">
+                            <thead class="border-b border-zinc-100 bg-zinc-50/70 text-[11px] font-semibold uppercase tracking-wider text-zinc-500">
+                                <tr>
+                                    <th class="px-6 py-3.5">ID</th>
+                                    <th class="px-6 py-3.5">Driver &amp; Vehicle</th>
+                                    <th class="px-6 py-3.5">Route</th>
+                                    <th class="px-6 py-3.5">Schedule</th>
+                                    <th class="px-6 py-3.5">Seats</th>
+                                    <th class="px-6 py-3.5">Fare</th>
+                                    <th class="px-6 py-3.5 text-right">Action</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-zinc-100">
+                                <c:choose>
+                                    <c:when test="${empty routes}">
+                                        <tr>
+                                            <td colspan="7" class="px-6 py-12 text-center text-xs text-zinc-500">No routes found in the system.</td>
+                                        </tr>
+                                    </c:when>
+                                    <c:otherwise>
+                                        <c:forEach var="r" items="${routes}">
+                                            <tr class="transition-colors hover:bg-zinc-50/60">
+                                                <td class="whitespace-nowrap px-6 py-4 font-mono text-xs font-semibold text-zinc-600">#${r.routeId}</td>
+                                                <td class="px-6 py-4">
+                                                    <p class="font-semibold text-zinc-950"><c:out value="${r.driverName}"/></p>
+                                                    <p class="mt-0.5 text-xs text-zinc-500">
+                                                        <c:out value="${r.vehicleModel}"/> &middot; <span class="font-mono"><c:out value="${r.vehiclePlateNumber}"/></span>
+                                                    </p>
+                                                </td>
+                                                <td class="px-6 py-4">
+                                                    <p class="font-medium text-zinc-900"><c:out value="${r.origin}"/></p>
+                                                    <p class="mt-0.5 text-xs text-zinc-500">to <c:out value="${r.destination}"/></p>
+                                                </td>
+                                                <td class="whitespace-nowrap px-6 py-4">
+                                                    <p class="font-medium text-zinc-900"><c:out value="${r.departureDate}"/></p>
+                                                    <p class="mt-0.5 text-xs text-zinc-500"><c:out value="${r.formattedTimeDisplay}"/></p>
+                                                </td>
+                                                <td class="whitespace-nowrap px-6 py-4 font-semibold tabular-nums text-zinc-950">
+                                                    ${r.availableSeats} / ${r.totalSeats}
+                                                </td>
+                                                <td class="whitespace-nowrap px-6 py-4 font-semibold tabular-nums text-zinc-950">
+                                                    RM <fmt:formatNumber value="${r.fare}" minFractionDigits="2" maxFractionDigits="2"/>
+                                                </td>
+                                                <td class="whitespace-nowrap px-6 py-4 text-right">
+                                                    <a href="${pageContext.request.contextPath}/admin/route-details?id=${r.routeId}"
+                                                       class="rounded-xl border border-zinc-200 bg-white px-3 py-1.5 text-xs font-semibold text-zinc-700 transition-colors hover:bg-zinc-50 hover:text-zinc-950">
+                                                        Inspect
+                                                    </a>
+                                                </td>
+                                            </tr>
+                                        </c:forEach>
+                                    </c:otherwise>
+                                </c:choose>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <script>
+        const sidebar = document.getElementById('sidebar');
+        document.getElementById('menuToggle').addEventListener('click', () => {
+            sidebar.classList.toggle('-translate-x-full');
+        });
+    </script>
+</body>
+</html>

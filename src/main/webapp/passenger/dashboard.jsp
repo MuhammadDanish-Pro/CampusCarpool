@@ -5,14 +5,13 @@
 --%>
 
 <%@page contentType="text/html" pageEncoding="UTF-8"%>
-<%@page import="com.mycompany.campuscarpool.model.UserModel"%>
+<%@taglib prefix="c" uri="jakarta.tags.core"%>
+<%@taglib prefix="fmt" uri="jakarta.tags.fmt"%>
 <%
-    // Verify session attribute key against LoginServlet.java
-    UserModel currentUser = (UserModel) session.getAttribute("user");
-    // Replace getEmail() below with getFullName() / getName() once confirmed in UserModel.java
-    String displayIdentity = (currentUser != null && currentUser.getEmail() != null)
-            ? currentUser.getEmail()
-            : "Passenger";
+    if (request.getAttribute("recentBookings") == null) {
+        response.sendRedirect(request.getContextPath() + "/passenger/dashboard");
+        return;
+    }
 %>
 <!DOCTYPE html>
 <html lang="en">
@@ -49,21 +48,21 @@
             </div>
 
             <nav class="flex-1 space-y-1 p-4 text-sm font-medium">
-                <a href="${pageContext.request.contextPath}/passenger/dashboard.jsp"
+                <a href="${pageContext.request.contextPath}/passenger/dashboard"
                    class="flex items-center gap-3 rounded-xl bg-zinc-950 px-3.5 py-2.5 text-white">
                     <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                         <rect width="7" height="9" x="3" y="3" rx="1"/><rect width="7" height="5" x="14" y="3" rx="1"/><rect width="7" height="9" x="14" y="12" rx="1"/><rect width="7" height="5" x="3" y="16" rx="1"/>
                     </svg>
                     Overview
                 </a>
-                <a href="#find-ride"
+                <a href="${pageContext.request.contextPath}/passenger/routes"
                    class="flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-zinc-600 transition-colors hover:bg-zinc-100 hover:text-zinc-950">
                     <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                         <circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>
                     </svg>
                     Find a Ride
                 </a>
-                <a href="#bookings"
+                <a href="${pageContext.request.contextPath}/passenger/bookings"
                    class="flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-zinc-600 transition-colors hover:bg-zinc-100 hover:text-zinc-950">
                     <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                         <rect width="18" height="18" x="3" y="4" rx="2"/><line x1="16" x2="16" y1="2" y2="6"/><line x1="8" x2="8" y1="2" y2="6"/><line x1="3" x2="21" y1="10" y2="10"/>
@@ -75,7 +74,9 @@
             <div class="border-t border-zinc-100 p-4">
                 <div class="mb-3 rounded-xl bg-zinc-50 px-3.5 py-2.5">
                     <p class="text-[11px] font-medium text-zinc-400">Signed in as</p>
-                    <p class="truncate text-xs font-semibold text-zinc-900"><%= displayIdentity %></p>
+                    <p class="truncate text-xs font-semibold text-zinc-900">
+                        <c:out value="${not empty sessionScope.user.fullName ? sessionScope.user.fullName : sessionScope.user.email}"/>
+                    </p>
                 </div>
                 <a href="${pageContext.request.contextPath}/logout"
                    class="flex w-full items-center justify-center gap-2 rounded-xl border border-zinc-200 px-3.5 py-2 text-xs font-semibold text-zinc-700 transition-colors hover:border-red-200 hover:bg-red-50 hover:text-red-700">
@@ -106,24 +107,30 @@
             </header>
 
             <main class="mx-auto w-full max-w-5xl flex-1 space-y-8 p-6 lg:p-8">
-                <!-- Quick Search Bar (Ready to wire to SearchRideServlet) -->
+                <!-- Quick Search Bar Wired to SearchRoutesServlet -->
                 <section id="find-ride" class="rounded-2xl border border-zinc-200/80 bg-white p-6 shadow-2xs">
-                    <div class="mb-4">
-                        <h2 class="text-sm font-semibold text-zinc-950">Find an upcoming ride</h2>
-                        <p class="mt-0.5 text-xs text-zinc-500">Filter available campus routes by pickup point, destination, and date.</p>
+                    <div class="mb-4 flex items-center justify-between">
+                        <div>
+                            <h2 class="text-sm font-semibold text-zinc-950">Find an upcoming ride</h2>
+                            <p class="mt-0.5 text-xs text-zinc-500">Filter available campus routes by pickup point, destination, and date.</p>
+                        </div>
+                        <a href="${pageContext.request.contextPath}/passenger/routes" class="text-xs font-semibold text-zinc-950 hover:underline">
+                            Browse all (${availableRoutesCount}) &rarr;
+                        </a>
                     </div>
-                    <form action="#" method="GET" class="grid gap-3 md:grid-cols-12">
+                    <form action="${pageContext.request.contextPath}/passenger/routes" method="GET" class="grid gap-3 md:grid-cols-12">
+                        <input type="hidden" name="action" value="search">
                         <div class="md:col-span-4">
-                            <input type="text" name="origin" placeholder="Pickup location"
+                            <input type="text" name="origin" placeholder="Pickup location" required
                                    class="w-full rounded-xl border border-zinc-200 bg-zinc-50/50 px-3.5 py-2.5 text-sm text-zinc-950 placeholder:text-zinc-400 focus:border-zinc-950 focus:bg-white focus:outline-none">
                         </div>
                         <div class="md:col-span-4">
-                            <input type="text" name="destination" placeholder="Destination"
+                            <input type="text" name="destination" placeholder="Destination" required
                                    class="w-full rounded-xl border border-zinc-200 bg-zinc-50/50 px-3.5 py-2.5 text-sm text-zinc-950 placeholder:text-zinc-400 focus:border-zinc-950 focus:bg-white focus:outline-none">
                         </div>
                         <div class="md:col-span-2">
-                            <input type="date" name="date"
-                                   class="w-full rounded-xl border border-zinc-200 bg-zinc-50/50 px-3 py-2.5 text-sm text-zinc-700 focus:border-zinc-950 focus:bg-white focus:outline-none">
+                            <input type="date" name="date" required
+                                   class="w-full rounded-xl border border-zinc-200 bg-zinc-50/50 px-3.5 py-2.5 text-sm text-zinc-700 focus:border-zinc-950 focus:bg-white focus:outline-none">
                         </div>
                         <div class="md:col-span-2">
                             <button type="submit"
@@ -138,39 +145,88 @@
                 <section class="grid gap-4 sm:grid-cols-3">
                     <div class="rounded-2xl border border-zinc-200/80 bg-white p-5">
                         <p class="text-xs font-medium text-zinc-500">Upcoming Bookings</p>
-                        <p class="mt-2 text-2xl font-bold tabular-nums text-zinc-950">0</p>
-                        <p class="mt-1 text-xs text-zinc-400">No confirmed seats yet</p>
+                        <p class="mt-2 text-2xl font-bold tabular-nums text-zinc-950">${upcomingCount}</p>
+                        <p class="mt-1 text-xs text-zinc-400">Confirmed active seats</p>
                     </div>
                     <div class="rounded-2xl border border-zinc-200/80 bg-white p-5">
                         <p class="text-xs font-medium text-zinc-500">Completed Trips</p>
-                        <p class="mt-2 text-2xl font-bold tabular-nums text-zinc-950">0</p>
-                        <p class="mt-1 text-xs text-zinc-400">Trip history updates automatically</p>
+                        <p class="mt-2 text-2xl font-bold tabular-nums text-zinc-950">${completedCount}</p>
+                        <p class="mt-1 text-xs text-zinc-400">Past shared rides</p>
                     </div>
-                    <div class="rounded-2xl border border-zinc-200/80 bg-white p-5">
-                        <p class="text-xs font-medium text-zinc-500">Account Status</p>
-                        <p class="mt-2 text-2xl font-bold text-emerald-600">Verified</p>
-                        <p class="mt-1 text-xs text-zinc-400">Eligible to reserve rides</p>
-                    </div>
+                    <a href="${pageContext.request.contextPath}/passenger/routes"
+                       class="block rounded-2xl border border-zinc-200/80 bg-white p-5 transition-colors hover:border-zinc-400">
+                        <p class="text-xs font-medium text-zinc-500">Available Routes</p>
+                        <p class="mt-2 text-2xl font-bold tabular-nums text-emerald-600">${availableRoutesCount}</p>
+                        <p class="mt-1 text-xs text-zinc-400">Open for booking now &rarr;</p>
+                    </a>
                 </section>
 
-                <!-- Active Bookings Panel -->
-                <section id="bookings" class="rounded-2xl border border-zinc-200/80 bg-white">
+                <!-- Recent Bookings Panel -->
+                <section id="bookings" class="overflow-hidden rounded-2xl border border-zinc-200/80 bg-white">
                     <div class="flex items-center justify-between border-b border-zinc-100 px-6 py-4">
                         <h2 class="text-sm font-semibold text-zinc-950">Your Ride Bookings</h2>
-                        <span class="text-xs font-medium text-zinc-400">Live feed</span>
+                        <a href="${pageContext.request.contextPath}/passenger/bookings" class="text-xs font-semibold text-zinc-700 hover:text-zinc-950">
+                            View all &rarr;
+                        </a>
                     </div>
-                    <div class="flex flex-col items-center justify-center px-6 py-14 text-center">
-                        <div class="flex h-11 w-11 items-center justify-center rounded-full bg-zinc-100 text-zinc-400">
-                            <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
-                                <path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9A3.7 3.7 0 0 0 2 12v4c0 .6.4 1 1 1h2"/>
-                                <circle cx="7" cy="17" r="2"/><path d="M9 17h6"/><circle cx="17" cy="17" r="2"/>
-                            </svg>
-                        </div>
-                        <p class="mt-4 text-sm font-semibold text-zinc-900">No active ride bookings</p>
-                        <p class="mt-1 max-w-sm text-xs leading-relaxed text-zinc-500">
-                            Once your Ride and Booking servlets are connected, reserved trips and pickup statuses will appear here.
-                        </p>
-                    </div>
+
+                    <c:choose>
+                        <c:when test="${empty recentBookings}">
+                            <div class="flex flex-col items-center justify-center px-6 py-14 text-center">
+                                <div class="flex h-11 w-11 items-center justify-center rounded-full bg-zinc-100 text-zinc-400">
+                                    <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                                        <path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9A3.7 3.7 0 0 0 2 12v4c0 .6.4 1 1 1h2"/>
+                                        <circle cx="7" cy="17" r="2"/><path d="M9 17h6"/><circle cx="17" cy="17" r="2"/>
+                                    </svg>
+                                </div>
+                                <p class="mt-4 text-sm font-semibold text-zinc-900">No active ride bookings</p>
+                                <p class="mt-1 max-w-sm text-xs leading-relaxed text-zinc-500">
+                                    Search for an available campus route above to reserve your seat.
+                                </p>
+                            </div>
+                        </c:when>
+                        <c:otherwise>
+                            <div class="overflow-x-auto">
+                                <table class="w-full text-left text-xs">
+                                    <thead class="border-b border-zinc-100 bg-zinc-50/70 text-[11px] font-semibold uppercase tracking-wider text-zinc-500">
+                                        <tr>
+                                            <th class="px-6 py-3.5">Route</th>
+                                            <th class="px-6 py-3.5">Schedule</th>
+                                            <th class="px-6 py-3.5">Fare</th>
+                                            <th class="px-6 py-3.5">Status</th>
+                                            <th class="px-6 py-3.5 text-right">Action</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody class="divide-y divide-zinc-100">
+                                        <c:forEach var="b" items="${recentBookings}" end="4">
+                                            <tr>
+                                                <td class="px-6 py-3.5 font-semibold text-zinc-950">
+                                                    <c:out value="${b.origin}"/> &rarr; <c:out value="${b.destination}"/>
+                                                </td>
+                                                <td class="px-6 py-3.5 text-zinc-600">
+                                                    <c:out value="${b.departureDate}"/> &middot; <c:out value="${b.formattedTimeDisplay}"/>
+                                                </td>
+                                                <td class="px-6 py-3.5 font-semibold tabular-nums text-zinc-950">
+                                                    RM <fmt:formatNumber value="${b.fare}" minFractionDigits="2" maxFractionDigits="2"/>
+                                                </td>
+                                                <td class="px-6 py-3.5">
+                                                    <span class="rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${b.status == 'Confirmed' ? 'bg-emerald-50 text-emerald-700' : 'bg-red-50 text-red-700'}">
+                                                        <c:out value="${b.status}"/>
+                                                    </span>
+                                                </td>
+                                                <td class="px-6 py-3.5 text-right">
+                                                    <a href="${pageContext.request.contextPath}/passenger/route-details?id=${b.routeId}"
+                                                       class="font-semibold text-zinc-900 hover:underline">
+                                                        View
+                                                    </a>
+                                                </td>
+                                            </tr>
+                                        </c:forEach>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </c:otherwise>
+                    </c:choose>
                 </section>
             </main>
         </div>

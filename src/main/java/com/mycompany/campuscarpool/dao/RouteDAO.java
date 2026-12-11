@@ -16,6 +16,7 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
+import java.sql.Date;
 
 public class RouteDAO {
 
@@ -218,6 +219,134 @@ public class RouteDAO {
                 conn.setAutoCommit(true);
             }
         }
+    }
+    
+    // UC9 (Initial Load): List all active routes with available seats, joined with verified driver & vehicle info
+    public List<RouteModel> findAllAvailableRoutes() throws SQLException {
+        List<RouteModel> routes = new ArrayList<>();
+        String sql = "SELECT r.*, "
+                   + "(SELECT COUNT(*) FROM bookings b WHERE b.route_id = r.route_id AND b.status = 'Confirmed') AS booked_seats, "
+                   + "u.full_name AS driver_name, u.phone_number AS driver_phone, u.student_staff_id AS driver_staff_id, "
+                   + "da.vehicle_plate_number, da.vehicle_model, da.vehicle_color "
+                   + "FROM routes r "
+                   + "INNER JOIN users u ON r.driver_id = u.user_id "
+                   + "LEFT JOIN driver_applications da ON da.application_id = ("
+                   + "    SELECT da2.application_id FROM driver_applications da2 "
+                   + "    WHERE da2.driver_id = r.driver_id AND da2.status = 'Approved' "
+                   + "    ORDER BY da2.reviewed_at DESC, da2.application_id DESC LIMIT 1"
+                   + ") "
+                   + "WHERE r.status = 'Active' AND r.available_seats > 0 "
+                   + "ORDER BY r.departure_date ASC, r.departure_time ASC";
+
+        try (Connection conn = DBConnection.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql);
+             ResultSet rs = ps.executeQuery()) {
+            while (rs.next()) {
+                routes.add(mapDetailedRow(rs));
+            }
+        }
+        return routes;
+    }
+
+    // UC9 (Search Filter): Search active routes with available seats by origin, destination, and travel date
+    public List<RouteModel> searchAvailableRoutes(String origin, String destination, Date departureDate) throws SQLException {
+        List<RouteModel> routes = new ArrayList<>();
+        String sql = "SELECT r.*, "
+                   + "(SELECT COUNT(*) FROM bookings b WHERE b.route_id = r.route_id AND b.status = 'Confirmed') AS booked_seats, "
+                   + "u.full_name AS driver_name, u.phone_number AS driver_phone, u.student_staff_id AS driver_staff_id, "
+                   + "da.vehicle_plate_number, da.vehicle_model, da.vehicle_color "
+                   + "FROM routes r "
+                   + "INNER JOIN users u ON r.driver_id = u.user_id "
+                   + "LEFT JOIN driver_applications da ON da.application_id = ("
+                   + "    SELECT da2.application_id FROM driver_applications da2 "
+                   + "    WHERE da2.driver_id = r.driver_id AND da2.status = 'Approved' "
+                   + "    ORDER BY da2.reviewed_at DESC, da2.application_id DESC LIMIT 1"
+                   + ") "
+                   + "WHERE r.status = 'Active' "
+                   + "AND r.available_seats > 0 "
+                   + "AND LOWER(r.origin) LIKE LOWER(?) "
+                   + "AND LOWER(r.destination) LIKE LOWER(?) "
+                   + "AND r.departure_date = ? "
+                   + "ORDER BY r.departure_time ASC";
+
+        try (Connection conn = DBConnection.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setString(1, "%" + origin.trim() + "%");
+            ps.setString(2, "%" + destination.trim() + "%");
+            ps.setDate(3, departureDate);
+
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    routes.add(mapDetailedRow(rs));
+                }
+            }
+        }
+        return routes;
+    }
+
+    // UC10: View full route details (including driver & approved vehicle info) for Passenger and Security Admin
+    public RouteModel findDetailedById(int routeId) throws SQLException {
+        String sql = "SELECT r.*, "
+                   + "(SELECT COUNT(*) FROM bookings b WHERE b.route_id = r.route_id AND b.status = 'Confirmed') AS booked_seats, "
+                   + "u.full_name AS driver_name, u.phone_number AS driver_phone, u.student_staff_id AS driver_staff_id, "
+                   + "da.vehicle_plate_number, da.vehicle_model, da.vehicle_color "
+                   + "FROM routes r "
+                   + "INNER JOIN users u ON r.driver_id = u.user_id "
+                   + "LEFT JOIN driver_applications da ON da.application_id = ("
+                   + "    SELECT da2.application_id FROM driver_applications da2 "
+                   + "    WHERE da2.driver_id = r.driver_id AND da2.status = 'Approved' "
+                   + "    ORDER BY da2.reviewed_at DESC, da2.application_id DESC LIMIT 1"
+                   + ") "
+                   + "WHERE r.route_id = ? AND r.status != 'Deleted'";
+
+        try (Connection conn = DBConnection.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setInt(1, routeId);
+            try (ResultSet rs = ps.executeQuery()) {
+                if (rs.next()) {
+                    return mapDetailedRow(rs);
+                }
+            }
+        }
+        return null;
+    }
+
+    // Security Admin Ride Monitoring: Retrieve all non-deleted routes across all drivers
+    public List<RouteModel> findAllRoutesForAdmin() throws SQLException {
+        List<RouteModel> routes = new ArrayList<>();
+        String sql = "SELECT r.*, "
+                   + "(SELECT COUNT(*) FROM bookings b WHERE b.route_id = r.route_id AND b.status = 'Confirmed') AS booked_seats, "
+                   + "u.full_name AS driver_name, u.phone_number AS driver_phone, u.student_staff_id AS driver_staff_id, "
+                   + "da.vehicle_plate_number, da.vehicle_model, da.vehicle_color "
+                   + "FROM routes r "
+                   + "INNER JOIN users u ON r.driver_id = u.user_id "
+                   + "LEFT JOIN driver_applications da ON da.application_id = ("
+                   + "    SELECT da2.application_id FROM driver_applications da2 "
+                   + "    WHERE da2.driver_id = r.driver_id AND da2.status = 'Approved' "
+                   + "    ORDER BY da2.reviewed_at DESC, da2.application_id DESC LIMIT 1"
+                   + ") "
+                   + "WHERE r.status != 'Deleted' "
+                   + "ORDER BY r.departure_date DESC, r.departure_time ASC";
+
+        try (Connection conn = DBConnection.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql);
+             ResultSet rs = ps.executeQuery()) {
+            while (rs.next()) {
+                routes.add(mapDetailedRow(rs));
+            }
+        }
+        return routes;
+    }
+
+    private RouteModel mapDetailedRow(ResultSet rs) throws SQLException {
+        RouteModel route = mapRow(rs);
+        route.setDriverName(rs.getString("driver_name"));
+        route.setDriverPhone(rs.getString("driver_phone"));
+        route.setDriverStudentStaffId(rs.getString("driver_staff_id"));
+        route.setVehiclePlateNumber(rs.getString("vehicle_plate_number"));
+        route.setVehicleModel(rs.getString("vehicle_model"));
+        route.setVehicleColor(rs.getString("vehicle_color"));
+        return route;
     }
 
     // Helper: Map ResultSet row to RouteModel JavaBean
