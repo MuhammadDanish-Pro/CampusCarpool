@@ -28,8 +28,7 @@ public class MyBookingsServlet extends HttpServlet {
     private final BookingDAO bookingDAO = new BookingDAO();
 
     @Override
-    protected void doGet(HttpServletRequest request, HttpServletResponse response)
-            throws ServletException, IOException {
+    protected void doGet(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
 
         HttpSession session = request.getSession(false);
         UserModel currentUser = (UserModel) session.getAttribute("user");

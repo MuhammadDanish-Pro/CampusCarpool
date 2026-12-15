@@ -21,13 +21,14 @@ import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
 import java.io.IOException;
 
+//Bagitau server untuk intercept URL yang ada driver, passenger atau admin
 @WebFilter(urlPatterns = {"/driver/*", "/passenger/*", "/admin/*"})
 public class AuthFilter implements Filter {
 
     @Override
-    public void doFilter(ServletRequest req, ServletResponse res, FilterChain chain)
-            throws IOException, ServletException {
-
+    public void doFilter(ServletRequest req, ServletResponse res, FilterChain chain) throws IOException, ServletException {
+        
+        //Casting generic ke Http
         HttpServletRequest request = (HttpServletRequest) req;
         HttpServletResponse response = (HttpServletResponse) res;
 
@@ -36,6 +37,7 @@ public class AuthFilter implements Filter {
         response.setHeader("Pragma", "no-cache");
         response.setDateHeader("Expires", 0);
 
+        //Nak check user dah login ke belum
         HttpSession session = request.getSession(false);
         UserModel user = (session != null) ? (UserModel) session.getAttribute("user") : null;
 
@@ -44,6 +46,7 @@ public class AuthFilter implements Filter {
             return;
         }
 
+        //Check role based access
         String uri = request.getRequestURI();
         String role = user.getRole();
 

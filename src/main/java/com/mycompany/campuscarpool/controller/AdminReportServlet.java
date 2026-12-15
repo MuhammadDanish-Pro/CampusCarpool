@@ -31,8 +31,7 @@ public class AdminReportServlet extends HttpServlet {
     private final ReportDAO reportDAO = new ReportDAO();
 
     @Override
-    protected void doGet(HttpServletRequest request, HttpServletResponse response)
-            throws ServletException, IOException {
+    protected void doGet(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
 
         String export = request.getParameter("export");
 

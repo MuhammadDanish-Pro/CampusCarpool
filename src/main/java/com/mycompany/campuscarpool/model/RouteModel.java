@@ -48,9 +48,7 @@ public class RouteModel implements Serializable {
     }
 
     // Normal constructor
-    public RouteModel(int routeId, int driverId, String origin, String destination,
-                      Date departureDate, Time departureTime, int totalSeats,
-                      int availableSeats, BigDecimal fare, String status, Timestamp createdAt) {
+    public RouteModel(int routeId, int driverId, String origin, String destination, Date departureDate, Time departureTime, int totalSeats, int availableSeats, BigDecimal fare, String status, Timestamp createdAt) {
         this.routeId = routeId;
         this.driverId = driverId;
         this.origin = origin;

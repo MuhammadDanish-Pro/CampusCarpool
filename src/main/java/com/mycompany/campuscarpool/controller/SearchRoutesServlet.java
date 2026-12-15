@@ -28,8 +28,7 @@ public class SearchRoutesServlet extends HttpServlet {
     private final RouteDAO routeDAO = new RouteDAO();
 
     @Override
-    protected void doGet(HttpServletRequest request, HttpServletResponse response)
-            throws ServletException, IOException {
+    protected void doGet(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
 
         String action = request.getParameter("action");
         String origin = request.getParameter("origin");
@@ -47,9 +46,7 @@ public class SearchRoutesServlet extends HttpServlet {
                 request.setAttribute("isFiltered", true);
 
                 // UC9 Ex2: Validate mandatory search fields when search form is submitted
-                if (origin == null || origin.trim().isEmpty()
-                        || destination == null || destination.trim().isEmpty()
-                        || dateStr == null || dateStr.trim().isEmpty()) {
+                if (origin == null || origin.trim().isEmpty() || destination == null || destination.trim().isEmpty() || dateStr == null || dateStr.trim().isEmpty()) {
                     request.setAttribute("errorMessage", "Please fill in all required fields");
                     routes = routeDAO.findAllAvailableRoutes();
                 } else {
@@ -71,7 +68,7 @@ public class SearchRoutesServlet extends HttpServlet {
                     }
                 }
             } else {
-                // Default load: list all active routes right away (matching Proposal UI)
+                // Default load: list all active routes right away
                 request.setAttribute("isFiltered", false);
                 routes = routeDAO.findAllAvailableRoutes();
                 if (routes.isEmpty()) {

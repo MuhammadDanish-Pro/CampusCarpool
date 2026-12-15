@@ -27,8 +27,7 @@ public class BookingDAO {
 
     // Helper: Check if passenger already holds an active Confirmed booking for a route
     public boolean hasConfirmedBooking(int routeId, int passengerId) throws SQLException {
-        String sql = "SELECT COUNT(*) FROM bookings "
-                   + "WHERE route_id = ? AND passenger_id = ? AND status = 'Confirmed'";
+        String sql = "SELECT COUNT(*) FROM bookings WHERE route_id = ? AND passenger_id = ? AND status = 'Confirmed'";
         try (Connection conn = DBConnection.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql)) {
             ps.setInt(1, routeId);
@@ -42,14 +41,10 @@ public class BookingDAO {
     // UC11: Atomically book 1 seat on a route inside an ACID transaction
     // Returns: "OK", "NOT_FOUND", "NO_SEATS", "ALREADY_BOOKED", "SELF_BOOKING", or "TRIP_DEPARTED"
     public String bookRoute(int routeId, int passengerId) throws SQLException {
-        String lockRouteSql = "SELECT driver_id, available_seats, departure_date, departure_time, status "
-                            + "FROM routes WHERE route_id = ? FOR UPDATE";
-        String checkExistingSql = "SELECT COUNT(*) FROM bookings "
-                                + "WHERE route_id = ? AND passenger_id = ? AND status = 'Confirmed'";
-        String insertBookingSql = "INSERT INTO bookings (route_id, passenger_id, status) "
-                                + "VALUES (?, ?, 'Confirmed')";
-        String decrementSeatsSql = "UPDATE routes SET available_seats = available_seats - 1 "
-                                 + "WHERE route_id = ? AND available_seats > 0";
+        String lockRouteSql = "SELECT driver_id, available_seats, departure_date, departure_time, status FROM routes WHERE route_id = ? FOR UPDATE";
+        String checkExistingSql = "SELECT COUNT(*) FROM bookings WHERE route_id = ? AND passenger_id = ? AND status = 'Confirmed'";
+        String insertBookingSql = "INSERT INTO bookings (route_id, passenger_id, status) VALUES (?, ?, 'Confirmed')";
+        String decrementSeatsSql = "UPDATE routes SET available_seats = available_seats - 1 WHERE route_id = ? AND available_seats > 0";
 
         try (Connection conn = DBConnection.getConnection()) {
             conn.setAutoCommit(false);

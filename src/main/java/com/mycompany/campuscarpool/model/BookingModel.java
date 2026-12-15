@@ -46,8 +46,7 @@ public class BookingModel implements Serializable {
     public BookingModel() {
     }
 
-    public BookingModel(int bookingId, int routeId, int passengerId, String status,
-                        Timestamp bookedAt, Timestamp cancelledAt) {
+    public BookingModel(int bookingId, int routeId, int passengerId, String status, Timestamp bookedAt, Timestamp cancelledAt) {
         this.bookingId = bookingId;
         this.routeId = routeId;
         this.passengerId = passengerId;
