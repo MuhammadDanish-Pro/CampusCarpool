@@ -1,6 +1,6 @@
 <%-- 
     Document   : reviewApplication
-    Created on : 8 Dec 2026, 10:55:11 pm
+    Created on : 8 Dec 2026, 10:55:11 pm
     Author     : AHMAD DANISH AZHARIN BIN AHMAD JOSLI
 --%>
 
@@ -36,10 +36,10 @@
 </head>
 <body class="min-h-screen bg-zinc-50 font-sans text-zinc-950 antialiased">
 
-    <div class="flex min-h-screen">
+    <div class="flex h-screen overflow-hidden">
         <!-- Sidebar -->
-        <aside id="sidebar" class="fixed inset-y-0 left-0 z-40 flex w-64 -translate-x-full flex-col border-r border-zinc-200/80 bg-zinc-950 text-zinc-300 transition-transform duration-200 lg:static lg:translate-x-0">
-            <div class="flex h-16 items-center gap-2.5 border-b border-white/10 px-6">
+        <aside id="sidebar" class="fixed inset-y-0 left-0 z-40 flex w-64 -translate-x-full flex-col overflow-y-auto border-r border-zinc-200/80 bg-zinc-950 text-zinc-300 transition-transform duration-200 lg:sticky lg:top-0 lg:h-screen lg:shrink-0 lg:translate-x-0">
+            <div class="flex h-16 shrink-0 items-center gap-2.5 border-b border-white/10 px-6">
                 <span class="flex h-7 w-7 items-center justify-center rounded-lg bg-white text-zinc-950">
                     <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                         <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10"/>
@@ -66,12 +66,19 @@
                     </svg>
                     Pending Drivers
                 </a>
-                <a href="${pageContext.request.contextPath}/admin/dashboard.jsp#monitoring"
+                <a href="${pageContext.request.contextPath}/admin/routes"
                    class="flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-zinc-400 transition-colors hover:bg-white/5 hover:text-white">
                     <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                         <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>
                     </svg>
                     Ride Monitoring
+                </a>
+                <a href="${pageContext.request.contextPath}/admin/report"
+                   class="flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-zinc-400 transition-colors hover:bg-white/5 hover:text-white">
+                    <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <line x1="18" x2="18" y1="20" y2="10"/><line x1="12" x2="12" y1="20" y2="4"/><line x1="6" x2="6" y1="20" y2="14"/>
+                    </svg>
+                    System Report
                 </a>
             </nav>
 
@@ -82,14 +89,17 @@
                 </div>
                 <a href="${pageContext.request.contextPath}/logout"
                    class="flex w-full items-center justify-center gap-2 rounded-xl border border-white/10 px-3.5 py-2 text-xs font-semibold text-zinc-300 transition-colors hover:border-red-500/40 hover:bg-red-500/10 hover:text-red-300">
+                    <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" x2="9" y1="12" y2="12"/>
+                    </svg>
                     Sign out
                 </a>
             </div>
         </aside>
 
         <!-- Main Workspace -->
-        <div class="flex flex-1 flex-col">
-            <header class="sticky top-0 z-30 flex h-16 items-center justify-between border-b border-zinc-200/80 bg-white/80 px-6 backdrop-blur-md">
+        <div class="flex min-w-0 flex-1 flex-col overflow-y-auto">
+            <header class="sticky top-0 z-30 flex h-16 shrink-0 items-center justify-between border-b border-zinc-200/80 bg-white/80 px-6 backdrop-blur-md">
                 <div class="flex items-center gap-3">
                     <button id="menuToggle" type="button" class="rounded-lg border border-zinc-200 p-2 text-zinc-600 lg:hidden" aria-label="Toggle navigation">
                         <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="4" x2="20" y1="12" y2="12"/><line x1="4" x2="20" y1="6" y2="6"/><line x1="4" x2="20" y1="18" y2="18"/></svg>
@@ -160,20 +170,17 @@
                 <section class="rounded-2xl border border-zinc-200/80 bg-white p-6">
                     <h2 class="text-xs font-semibold uppercase tracking-wider text-zinc-400">Submitted Verification Documents</h2>
                     <div class="mt-4 grid gap-6 sm:grid-cols-2">
-                        <!-- License Preview -->
                         <div class="overflow-hidden rounded-xl border border-zinc-200 bg-zinc-50">
                             <div class="flex items-center justify-between border-b border-zinc-200 bg-white px-4 py-3">
                                 <span class="text-xs font-semibold text-zinc-900">Driving License</span>
-                                <a href="${pageContext.request.contextPath}/document-image?appId=${application.applicationId}&type=license"
-                                   target="_blank"
+                                <a href="${pageContext.request.contextPath}/document-image?appId=${application.applicationId}&type=license" target="_blank"
                                    class="text-xs font-semibold text-zinc-600 underline hover:text-zinc-950">
                                     Open full file
                                 </a>
                             </div>
                             <div class="flex h-60 items-center justify-center p-3">
                                 <% if (licenseIsPdf) { %>
-                                <a href="${pageContext.request.contextPath}/document-image?appId=${application.applicationId}&type=license"
-                                   target="_blank"
+                                <a href="${pageContext.request.contextPath}/document-image?appId=${application.applicationId}&type=license" target="_blank"
                                    class="rounded-xl border border-zinc-300 bg-white px-4 py-2 text-xs font-semibold text-zinc-800 hover:bg-zinc-100">
                                     View PDF License Document
                                 </a>
@@ -185,21 +192,17 @@
                                 <% } %>
                             </div>
                         </div>
-
-                        <!-- Vehicle Registration Preview -->
                         <div class="overflow-hidden rounded-xl border border-zinc-200 bg-zinc-50">
                             <div class="flex items-center justify-between border-b border-zinc-200 bg-white px-4 py-3">
                                 <span class="text-xs font-semibold text-zinc-900">Vehicle Registration</span>
-                                <a href="${pageContext.request.contextPath}/document-image?appId=${application.applicationId}&type=vehicle"
-                                   target="_blank"
+                                <a href="${pageContext.request.contextPath}/document-image?appId=${application.applicationId}&type=vehicle" target="_blank"
                                    class="text-xs font-semibold text-zinc-600 underline hover:text-zinc-950">
                                     Open full file
                                 </a>
                             </div>
                             <div class="flex h-60 items-center justify-center p-3">
                                 <% if (vehicleIsPdf) { %>
-                                <a href="${pageContext.request.contextPath}/document-image?appId=${application.applicationId}&type=vehicle"
-                                   target="_blank"
+                                <a href="${pageContext.request.contextPath}/document-image?appId=${application.applicationId}&type=vehicle" target="_blank"
                                    class="rounded-xl border border-zinc-300 bg-white px-4 py-2 text-xs font-semibold text-zinc-800 hover:bg-zinc-100">
                                     View PDF Vehicle Registration
                                 </a>

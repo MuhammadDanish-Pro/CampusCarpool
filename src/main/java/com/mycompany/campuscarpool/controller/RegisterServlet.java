@@ -30,7 +30,7 @@ public class RegisterServlet extends HttpServlet{
         
         String fullName = trimOrEmpty(req.getParameter("fullName"));
         String studentStaffId = trimOrEmpty(req.getParameter("studentStaffId"));
-        String email = trimOrEmpty(req.getParameter("email"));
+        String email = trimOrEmpty(req.getParameter("email")).toLowerCase();
         String phoneNumber = trimOrEmpty(req.getParameter("phoneNumber"));
         String password = trimOrEmpty(req.getParameter("password"));
         String role = trimOrEmpty(req.getParameter("role"));
@@ -38,6 +38,13 @@ public class RegisterServlet extends HttpServlet{
         //SRS UC1 - Ex2: Blank fileds check
         if (fullName.isBlank() || studentStaffId.isEmpty() || email.isEmpty() || phoneNumber.isEmpty() || password.isEmpty() || role.isEmpty()){
             req.setAttribute("error", "Please fill in all required fileds");
+            req.getRequestDispatcher("register.jsp").forward(req, res);
+            return;
+        }
+        
+        //Hanya email UiTM (student atau staff) dibenarkan
+        if (!email.matches("[0-9]{10}@(student|staff)\\.uitm\\.edu\\.my")){
+            req.setAttribute("error", "Please use your UiTM email (@student.uitm.edu.my or @staff.uitm.edu.my)");
             req.getRequestDispatcher("register.jsp").forward(req, res);
             return;
         }

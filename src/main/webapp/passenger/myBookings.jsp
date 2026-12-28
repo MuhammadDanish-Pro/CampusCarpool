@@ -1,6 +1,6 @@
 <%-- 
     Document   : myBookings
-    Created on : 11 Dec 2026, 4:06:17 pm
+    Created on : 11 Dec 2026, 4:06:17 pm
     Author     : LOQ
 --%>
 
@@ -25,10 +25,10 @@
 </head>
 <body class="min-h-screen bg-zinc-50 font-sans text-zinc-950 antialiased">
 
-    <div class="flex min-h-screen">
+    <div class="flex h-screen overflow-hidden">
         <!-- Sidebar -->
-        <aside id="sidebar" class="fixed inset-y-0 left-0 z-40 flex w-64 -translate-x-full flex-col border-r border-zinc-200/80 bg-white transition-transform duration-200 lg:static lg:translate-x-0">
-            <div class="flex h-16 items-center gap-2.5 border-b border-zinc-100 px-6">
+        <aside id="sidebar" class="fixed inset-y-0 left-0 z-40 flex w-64 -translate-x-full flex-col overflow-y-auto border-r border-zinc-200/80 bg-white transition-transform duration-200 lg:sticky lg:top-0 lg:h-screen lg:shrink-0 lg:translate-x-0">
+            <div class="flex h-16 shrink-0 items-center gap-2.5 border-b border-zinc-100 px-6">
                 <span class="flex h-7 w-7 items-center justify-center rounded-lg bg-zinc-950 text-white">
                     <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                         <path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9A3.7 3.7 0 0 0 2 12v4c0 .6.4 1 1 1h2"/>
@@ -83,8 +83,8 @@
         </aside>
 
         <!-- Main Workspace -->
-        <div class="flex flex-1 flex-col">
-            <header class="sticky top-0 z-30 flex h-16 items-center justify-between border-b border-zinc-200/80 bg-white/80 px-6 backdrop-blur-md">
+        <div class="flex min-w-0 flex-1 flex-col overflow-y-auto">
+            <header class="sticky top-0 z-30 flex h-16 shrink-0 items-center justify-between border-b border-zinc-200/80 bg-white/80 px-6 backdrop-blur-md">
                 <div class="flex items-center gap-3">
                     <button id="menuToggle" type="button" class="rounded-lg border border-zinc-200 p-2 text-zinc-600 lg:hidden" aria-label="Toggle navigation">
                         <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="4" x2="20" y1="12" y2="12"/><line x1="4" x2="20" y1="6" y2="6"/><line x1="4" x2="20" y1="18" y2="18"/></svg>
@@ -98,11 +98,22 @@
             </header>
 
             <main class="mx-auto w-full max-w-5xl flex-1 space-y-6 p-6 lg:p-8">
-                <div>
-                    <h2 class="text-xl font-bold tracking-tight text-zinc-950">Ride Reservations</h2>
-                    <p class="mt-1 text-sm text-zinc-500">
-                        Track your confirmed carpool seats or cancel upcoming trips at least 1 hour before departure.
-                    </p>
+                <div class="flex flex-wrap items-end justify-between gap-4">
+                    <div>
+                        <h2 class="text-xl font-bold tracking-tight text-zinc-950">Ride Reservations</h2>
+                        <p class="mt-1 text-sm text-zinc-500">
+                            Track your confirmed carpool seats or cancel upcoming trips at least 1 hour before departure.
+                        </p>
+                    </div>
+                    <c:if test="${not empty bookings}">
+                        <label class="flex items-center gap-2 rounded-xl border border-zinc-200 bg-white py-1 pl-3.5 pr-2 text-xs font-medium text-zinc-500 shadow-2xs">
+                            Sort by
+                            <select id="sortBy" class="cursor-pointer rounded-lg bg-transparent py-1.5 text-sm font-semibold text-zinc-950">
+                                <option value="newest">Newest date</option>
+                                <option value="oldest">Oldest date</option>
+                            </select>
+                        </label>
+                    </c:if>
                 </div>
 
                 <c:if test="${not empty successMessage}">
@@ -152,7 +163,9 @@
                                     </thead>
                                     <tbody class="divide-y divide-zinc-100">
                                         <c:forEach var="b" items="${bookings}">
-                                            <tr class="transition-colors hover:bg-zinc-50/60">
+                                            <tr class="booking-row transition-colors hover:bg-zinc-50/60"
+                                                data-date="<c:out value='${b.departureDate}'/>"
+                                                data-id="${b.bookingId}">
                                                 <td class="whitespace-nowrap px-6 py-4 font-mono text-xs font-semibold text-zinc-700">
                                                     #${b.bookingId}
                                                 </td>
@@ -218,6 +231,11 @@
                                     </tbody>
                                 </table>
                             </div>
+                        </div>
+
+                        <div class="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-zinc-200/80 bg-white px-4 py-3 text-xs text-zinc-500">
+                            <span id="pageInfo"></span>
+                            <div id="pageButtons" class="flex flex-wrap items-center gap-1 rounded-full bg-zinc-100 p-1"></div>
                         </div>
                     </c:otherwise>
                 </c:choose>
@@ -286,6 +304,52 @@
 
         document.getElementById('closeCancelModal').addEventListener('click', () => toggleCancelModal(false));
         document.getElementById('dismissCancelModal').addEventListener('click', () => toggleCancelModal(false));
+
+        // Sorting and pagination (screen only)
+        const rows = Array.from(document.querySelectorAll('.booking-row'));
+        if (rows.length) {
+            const PER_PAGE = 6;
+            const sortBy = document.getElementById('sortBy');
+            const tbody = rows[0].parentElement;
+            let page = 1;
+
+            function render() {
+                const direction = sortBy.value === 'oldest' ? 1 : -1;
+                rows.sort((a, b) => direction *
+                    (a.dataset.date.localeCompare(b.dataset.date) || a.dataset.id - b.dataset.id));
+
+                const pages = Math.ceil(rows.length / PER_PAGE);
+                const start = (page - 1) * PER_PAGE;
+
+                rows.forEach((row, i) => {
+                    tbody.appendChild(row);
+                    row.hidden = i < start || i >= start + PER_PAGE;
+                });
+
+                document.getElementById('pageInfo').textContent = 'Showing ' + (start + 1) + ' to ' +
+                    Math.min(start + PER_PAGE, rows.length) + ' of ' + rows.length + ' bookings';
+
+                const buttons = document.getElementById('pageButtons');
+                buttons.innerHTML = '';
+                const addButton = (label, target, disabled) => {
+                    const b = document.createElement('button');
+                    b.type = 'button';
+                    b.textContent = label;
+                    b.disabled = disabled;
+                    b.className = 'h-8 min-w-8 rounded-full px-3 font-semibold transition-colors disabled:opacity-40 ' +
+                        (label === page ? 'bg-zinc-950 text-white' : 'text-zinc-600 enabled:hover:bg-white');
+                    b.addEventListener('click', () => { page = target; render(); });
+                    buttons.appendChild(b);
+                };
+
+                addButton('Prev', page - 1, page === 1);
+                for (let n = 1; n <= pages; n++) addButton(n, n, false);
+                addButton('Next', page + 1, page === pages);
+            }
+
+            sortBy.addEventListener('change', () => { page = 1; render(); });
+            render();
+        }
     </script>
 </body>
 </html>

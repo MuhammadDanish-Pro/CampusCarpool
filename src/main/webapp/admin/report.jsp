@@ -1,6 +1,6 @@
 <%-- 
     Document   : report
-    Created on : 11 Dec 2026, 4:07:42 pm
+    Created on : 11 Dec 2026, 4:07:42 pm
     Author     : LOQ
 --%>
 
@@ -29,12 +29,14 @@
 </head>
 <body class="min-h-screen bg-zinc-50 font-sans text-zinc-950 antialiased">
 
-    <div class="flex min-h-screen">
-        <!-- Admin Sidebar -->
-        <aside id="sidebar" class="no-print fixed inset-y-0 left-0 z-40 flex w-64 -translate-x-full flex-col border-r border-zinc-200/80 bg-zinc-950 text-zinc-300 transition-transform duration-200 lg:static lg:translate-x-0">
-            <div class="flex h-16 items-center gap-2.5 border-b border-white/10 px-6">
+    <div class="flex h-screen overflow-hidden print:h-auto print:overflow-visible">
+        <!-- Sidebar -->
+        <aside id="sidebar" class="no-print fixed inset-y-0 left-0 z-40 flex w-64 -translate-x-full flex-col overflow-y-auto border-r border-zinc-200/80 bg-zinc-950 text-zinc-300 transition-transform duration-200 lg:sticky lg:top-0 lg:h-screen lg:shrink-0 lg:translate-x-0">
+            <div class="flex h-16 shrink-0 items-center gap-2.5 border-b border-white/10 px-6">
                 <span class="flex h-7 w-7 items-center justify-center rounded-lg bg-white text-zinc-950">
-                    <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10"/></svg>
+                    <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10"/>
+                    </svg>
                 </span>
                 <span class="text-sm font-semibold tracking-tight text-white">CampusCarpool</span>
                 <span class="ml-auto rounded-md bg-white/10 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-zinc-200">
@@ -71,15 +73,12 @@
                     </svg>
                     System Report
                 </a>
-
             </nav>
 
             <div class="border-t border-white/10 p-4">
                 <div class="mb-3 rounded-xl bg-white/5 px-3.5 py-2.5">
                     <p class="text-[11px] font-medium text-zinc-500">Administrator</p>
-                    <p class="truncate text-xs font-semibold text-white">
-                        <c:out value="${not empty sessionScope.user.fullName ? sessionScope.user.fullName : sessionScope.user.email}"/>
-                    </p>
+                    <p class="truncate text-xs font-semibold text-white"><c:out value="${not empty sessionScope.user.fullName ? sessionScope.user.fullName : sessionScope.user.email}"/></p>
                 </div>
                 <a href="${pageContext.request.contextPath}/logout"
                    class="flex w-full items-center justify-center gap-2 rounded-xl border border-white/10 px-3.5 py-2 text-xs font-semibold text-zinc-300 transition-colors hover:border-red-500/40 hover:bg-red-500/10 hover:text-red-300">
@@ -87,13 +86,13 @@
                         <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" x2="9" y1="12" y2="12"/>
                     </svg>
                     Sign out
-                </a> 
+                </a>
             </div>
         </aside>
 
         <!-- Main Workspace -->
-        <div class="flex flex-1 flex-col">
-            <header class="no-print sticky top-0 z-30 flex h-16 items-center justify-between border-b border-zinc-200/80 bg-white/80 px-6 backdrop-blur-md">
+        <div class="flex min-w-0 flex-1 flex-col overflow-y-auto print:overflow-visible">
+            <header class="no-print sticky top-0 z-30 flex h-16 shrink-0 items-center justify-between border-b border-zinc-200/80 bg-white/80 px-6 backdrop-blur-md">
                 <h1 class="text-base font-semibold tracking-tight text-zinc-950">System Utilization &amp; Ridership Report</h1>
                 <div class="flex items-center gap-2">
                     <a href="${pageContext.request.contextPath}/admin/report?export=csv"
@@ -146,8 +145,17 @@
 
                 <!-- Detailed Route Performance Table -->
                 <section class="overflow-hidden rounded-2xl border border-zinc-200/80 bg-white">
-                    <div class="border-b border-zinc-100 px-6 py-4">
+                    <div class="flex flex-wrap items-center justify-between gap-3 border-b border-zinc-100 px-6 py-4">
                         <h3 class="text-sm font-semibold text-zinc-950">Route-Level Ridership &amp; Occupancy Breakdown</h3>
+                        <c:if test="${not empty routeRows}">
+                            <label class="no-print flex items-center gap-2 rounded-xl border border-zinc-200 bg-white py-1 pl-3.5 pr-2 text-xs font-medium text-zinc-500">
+                                Sort by
+                                <select id="sortBy" class="cursor-pointer rounded-lg bg-transparent py-1 text-xs font-semibold text-zinc-950">
+                                    <option value="newest">Newest date</option>
+                                    <option value="oldest">Oldest date</option>
+                                </select>
+                            </label>
+                        </c:if>
                     </div>
                     <div class="overflow-x-auto">
                         <table class="w-full text-left text-xs">
@@ -164,7 +172,7 @@
                             </thead>
                             <tbody class="divide-y divide-zinc-100">
                                 <c:forEach var="row" items="${routeRows}">
-                                    <tr>
+                                    <tr class="report-row print:table-row" data-date="<c:out value='${row.departureDate}'/>">
                                         <td class="px-5 py-3.5 font-semibold text-zinc-950">
                                             <c:out value="${row.origin}"/> &rarr; <c:out value="${row.destination}"/>
                                         </td>
@@ -183,9 +191,60 @@
                             </tbody>
                         </table>
                     </div>
+                    <c:if test="${not empty routeRows}">
+                        <div class="no-print flex flex-wrap items-center justify-between gap-3 border-t border-zinc-100 px-6 py-3 text-xs text-zinc-500">
+                            <span id="pageInfo"></span>
+                            <div id="pageButtons" class="flex flex-wrap items-center gap-1 rounded-full bg-zinc-100 p-1"></div>
+                        </div>
+                    </c:if>
                 </section>
             </main>
         </div>
     </div>
+
+    <script>
+        // Pagination (screen only)
+        const rows = Array.from(document.querySelectorAll('.report-row'));
+        if (rows.length) {
+            const PER_PAGE = 8;
+            const pages = Math.ceil(rows.length / PER_PAGE);
+            const sortBy = document.getElementById('sortBy');
+            const tbody = rows[0].parentElement;
+            let page = 1;
+
+            function render() {
+                const start = (page - 1) * PER_PAGE;
+                const direction = sortBy.value === 'oldest' ? 1 : -1;
+                rows.sort((a, b) => direction * a.dataset.date.localeCompare(b.dataset.date));
+                rows.forEach(row => tbody.appendChild(row));
+
+                // a class, not the hidden attribute, so printing still shows every row
+                rows.forEach((row, i) => row.classList.toggle('hidden', i < start || i >= start + PER_PAGE));
+
+                document.getElementById('pageInfo').textContent = 'Showing ' + (start + 1) + ' to ' +
+                    Math.min(start + PER_PAGE, rows.length) + ' of ' + rows.length + ' routes';
+
+                const buttons = document.getElementById('pageButtons');
+                buttons.innerHTML = '';
+                const addButton = (label, target, disabled) => {
+                    const b = document.createElement('button');
+                    b.type = 'button';
+                    b.textContent = label;
+                    b.disabled = disabled;
+                    b.className = 'h-8 min-w-8 rounded-full px-3 font-semibold transition-colors disabled:opacity-40 ' +
+                        (label === page ? 'bg-zinc-950 text-white' : 'text-zinc-600 enabled:hover:bg-white');
+                    b.addEventListener('click', () => { page = target; render(); });
+                    buttons.appendChild(b);
+                };
+
+                addButton('Prev', page - 1, page === 1);
+                for (let n = 1; n <= pages; n++) addButton(n, n, false);
+                addButton('Next', page + 1, page === pages);
+            }
+
+            sortBy.addEventListener('change', () => { page = 1; render(); });
+            render();
+        }
+    </script>
 </body>
 </html>

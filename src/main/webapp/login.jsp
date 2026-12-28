@@ -138,7 +138,7 @@
                             name="email"
                             required
                             autocomplete="email"
-                            placeholder="student@campus.edu"
+                            placeholder="student/staff.uitm.edu.my"
                             class="mt-2 block w-full rounded-xl border border-zinc-200 bg-white px-4 py-2.5 text-sm text-zinc-950 placeholder:text-zinc-400 shadow-2xs transition-all focus:border-zinc-950 focus:outline-none focus:ring-2 focus:ring-zinc-950/10">
                     </div>
 
