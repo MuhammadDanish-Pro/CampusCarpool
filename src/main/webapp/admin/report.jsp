@@ -22,8 +22,15 @@
             --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
         }
         @media print {
+            @page { size: A4 landscape; margin: 10mm; }
             .no-print { display: none !important; }
             body { background: #ffffff !important; }
+            /* fit every column on the paper */
+            main { max-width: none !important; padding: 0 !important; }
+            main section, .overflow-x-auto { overflow: visible !important; }
+            table { width: 100% !important; }
+            th, td { padding: 6px 8px !important; white-space: normal !important; }
+            tr { break-inside: avoid; }
         }
     </style>
 </head>
