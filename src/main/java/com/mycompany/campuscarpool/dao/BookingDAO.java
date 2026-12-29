@@ -255,4 +255,47 @@ public class BookingDAO {
         }
         return list;
     }
+
+    // Retrieve all passenger bookings (Confirmed and Cancelled) on routes published by a specific driver
+    public List<BookingModel> findByDriver(int driverId) throws SQLException {
+        List<BookingModel> list = new ArrayList<>();
+        String sql = "SELECT b.booking_id, b.route_id, b.passenger_id, b.status, b.booked_at, b.cancelled_at, "
+                   + "r.origin, r.destination, r.departure_date, r.departure_time, r.fare, "
+                   + "r.available_seats, r.total_seats, r.status AS route_status, "
+                   + "p.full_name AS passenger_name, p.phone_number AS passenger_phone, p.student_staff_id AS passenger_staff_id "
+                   + "FROM bookings b "
+                   + "INNER JOIN routes r ON b.route_id = r.route_id "
+                   + "INNER JOIN users p ON b.passenger_id = p.user_id "
+                   + "WHERE r.driver_id = ? AND r.status != 'Deleted' "
+                   + "ORDER BY FIELD(b.status, 'Confirmed', 'Cancelled'), r.departure_date DESC, r.departure_time ASC, b.booked_at DESC";
+
+        try (Connection conn = DBConnection.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setInt(1, driverId);
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    BookingModel bm = new BookingModel();
+                    bm.setBookingId(rs.getInt("booking_id"));
+                    bm.setRouteId(rs.getInt("route_id"));
+                    bm.setPassengerId(rs.getInt("passenger_id"));
+                    bm.setStatus(rs.getString("status"));
+                    bm.setBookedAt(rs.getTimestamp("booked_at"));
+                    bm.setCancelledAt(rs.getTimestamp("cancelled_at"));
+                    bm.setOrigin(rs.getString("origin"));
+                    bm.setDestination(rs.getString("destination"));
+                    bm.setDepartureDate(rs.getDate("departure_date"));
+                    bm.setDepartureTime(rs.getTime("departure_time"));
+                    bm.setFare(rs.getBigDecimal("fare"));
+                    bm.setAvailableSeats(rs.getInt("available_seats"));
+                    bm.setTotalSeats(rs.getInt("total_seats"));
+                    bm.setRouteStatus(rs.getString("route_status"));
+                    bm.setPassengerName(rs.getString("passenger_name"));
+                    bm.setPassengerPhone(rs.getString("passenger_phone"));
+                    bm.setPassengerStudentStaffId(rs.getString("passenger_staff_id"));
+                    list.add(bm);
+                }
+            }
+        }
+        return list;
+    }
 }

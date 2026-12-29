@@ -43,6 +43,11 @@ public class BookingModel implements Serializable {
     private String vehiclePlateNumber;
     private String vehicleModel;
 
+    // Joined Passenger fields for Driver Dashboard view
+    private String passengerName;
+    private String passengerPhone;
+    private String passengerStudentStaffId;
+
     public BookingModel() {
     }
 
@@ -108,6 +113,15 @@ public class BookingModel implements Serializable {
 
     public String getVehicleModel() { return vehicleModel; }
     public void setVehicleModel(String vehicleModel) { this.vehicleModel = vehicleModel; }
+
+    public String getPassengerName() { return passengerName; }
+    public void setPassengerName(String passengerName) { this.passengerName = passengerName; }
+
+    public String getPassengerPhone() { return passengerPhone; }
+    public void setPassengerPhone(String passengerPhone) { this.passengerPhone = passengerPhone; }
+
+    public String getPassengerStudentStaffId() { return passengerStudentStaffId; }
+    public void setPassengerStudentStaffId(String passengerStudentStaffId) { this.passengerStudentStaffId = passengerStudentStaffId; }
 
     public String getFormattedTimeDisplay() {
         if (departureTime == null) return "";
