@@ -1,6 +1,6 @@
 <%-- 
     Document   : index
-    Created on : 1 Dec 2026, 5:28:20 pm
+    Created on : 1 Dec 2026, 5:28:20 pm
     Author     : AHMAD DANISH AZHARIN BIN AHMAD JOSLI
 --%>
 
@@ -31,6 +31,24 @@
         .bg-grid {
             background-image: radial-gradient(rgba(24, 24, 27, 0.08) 1px, transparent 1px);
             background-size: 24px 24px;
+        }
+
+        /* Motion */
+        @keyframes wordIn { from { opacity: 0; filter: blur(12px); transform: translateY(.35em); } }
+        @keyframes travel { from { top: 0; opacity: 0; } 15%, 85% { opacity: 1; } to { top: 100%; opacity: 0; } }
+        .word { display: inline-block; animation: wordIn 1s cubic-bezier(.16,1,.3,1) both; }
+        .track { position: relative; }
+        .track::after {
+            content: ""; position: absolute; left: -2.5px; width: 6px; height: 6px; margin-top: -3px;
+            border-radius: 99px; background: #10b981; box-shadow: 0 0 10px 3px rgba(16,185,129,.4);
+            animation: travel 2.4s ease-in-out infinite;
+        }
+        #roles > div:hover {
+            background-image: radial-gradient(260px circle at var(--x) var(--y), rgba(16,185,129,.12), transparent 70%);
+        }
+        @media (prefers-reduced-motion: reduce) {
+            .word, .track::after, .animate-fade-up { animation: none; opacity: 1; }
+            .track::after { display: none; }
         }
     </style>
 </head>
@@ -87,8 +105,8 @@
                     </div>
 
                     <h1 class="text-4xl font-bold tracking-tight text-zinc-950 sm:text-5xl lg:text-[3.25rem] lg:leading-[1.1]">
-                        Commute together.<br>
-                        <span class="text-zinc-400">Cut costs, not schedules.</span>
+                        <span class="word">Commute</span> <span class="word [animation-delay:.1s]">together.</span><br>
+                        <span class="text-zinc-400"><span class="word [animation-delay:.25s]">Cut</span> <span class="word [animation-delay:.35s]">costs,</span> <span class="word [animation-delay:.45s]">not</span> <span class="word [animation-delay:.55s]">schedules.</span></span>
                     </h1>
 
                     <p class="mt-6 max-w-xl text-base leading-relaxed text-zinc-600 sm:text-lg">
@@ -129,7 +147,7 @@
                             <div class="flex gap-3.5">
                                 <div class="flex flex-col items-center pt-1">
                                     <span class="h-2.5 w-2.5 rounded-full border-2 border-zinc-950 bg-white"></span>
-                                    <span class="my-1 h-10 w-px bg-zinc-200"></span>
+                                    <span class="track my-1 h-10 w-px bg-zinc-200"></span>
                                     <span class="h-2.5 w-2.5 rounded-full bg-emerald-500"></span>
                                 </div>
                                 <div class="flex-1 space-y-5">
@@ -235,5 +253,15 @@
             </div>
         </div>
     </footer>
+
+    <script>
+        document.querySelectorAll('#roles > div').forEach(card => {
+            card.addEventListener('mousemove', e => {
+                const box = card.getBoundingClientRect();
+                card.style.setProperty('--x', (e.clientX - box.left) + 'px');
+                card.style.setProperty('--y', (e.clientY - box.top) + 'px');
+            });
+        });
+    </script>
 </body>
 </html>

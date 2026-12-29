@@ -1,6 +1,6 @@
 <%-- 
     Document   : pendingDrivers
-    Created on : 8 Dec 2026, 10:54:31 pm
+    Created on : 8 Dec 2026, 10:54:31 pm
     Author     : AHMAD DANISH AZHARIN BIN AHMAD JOSLI
 --%>
 
@@ -33,10 +33,10 @@
 </head>
 <body class="min-h-screen bg-zinc-50 font-sans text-zinc-950 antialiased">
 
-    <div class="flex min-h-screen">
+    <div class="flex h-screen overflow-hidden">
         <!-- Sidebar -->
-        <aside id="sidebar" class="fixed inset-y-0 left-0 z-40 flex w-64 -translate-x-full flex-col border-r border-zinc-200/80 bg-zinc-950 text-zinc-300 transition-transform duration-200 lg:static lg:translate-x-0">
-            <div class="flex h-16 items-center gap-2.5 border-b border-white/10 px-6">
+        <aside id="sidebar" class="fixed inset-y-0 left-0 z-40 flex w-64 -translate-x-full flex-col overflow-y-auto border-r border-zinc-200/80 bg-zinc-950 text-zinc-300 transition-transform duration-200 lg:sticky lg:top-0 lg:h-screen lg:shrink-0 lg:translate-x-0">
+            <div class="flex h-16 shrink-0 items-center gap-2.5 border-b border-white/10 px-6">
                 <span class="flex h-7 w-7 items-center justify-center rounded-lg bg-white text-zinc-950">
                     <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                         <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10"/>
@@ -95,8 +95,8 @@
         </aside>
 
         <!-- Main Workspace -->
-        <div class="flex flex-1 flex-col">
-            <header class="sticky top-0 z-30 flex h-16 items-center justify-between border-b border-zinc-200/80 bg-white/80 px-6 backdrop-blur-md">
+        <div class="flex min-w-0 flex-1 flex-col overflow-y-auto">
+            <header class="sticky top-0 z-30 flex h-16 shrink-0 items-center justify-between border-b border-zinc-200/80 bg-white/80 px-6 backdrop-blur-md">
                 <div class="flex items-center gap-3">
                     <button id="menuToggle" type="button" class="rounded-lg border border-zinc-200 p-2 text-zinc-600 lg:hidden" aria-label="Toggle navigation">
                         <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="4" x2="20" y1="12" y2="12"/><line x1="4" x2="20" y1="6" y2="6"/><line x1="4" x2="20" y1="18" y2="18"/></svg>
@@ -122,9 +122,20 @@
                 <% } %>
 
                 <section class="overflow-hidden rounded-2xl border border-zinc-200/80 bg-white">
-                    <div class="border-b border-zinc-100 px-6 py-4">
-                        <h2 class="text-sm font-semibold text-zinc-950">Verification Queue</h2>
-                        <p class="text-xs text-zinc-500">Select an applicant to inspect their submitted driving license and vehicle registration.</p>
+                    <div class="flex flex-wrap items-center justify-between gap-3 border-b border-zinc-100 px-6 py-4">
+                        <div>
+                            <h2 class="text-sm font-semibold text-zinc-950">Verification Queue</h2>
+                            <p class="text-xs text-zinc-500">Select an applicant to inspect their submitted driving license and vehicle registration.</p>
+                        </div>
+                        <% if (pendingList != null && !pendingList.isEmpty()) { %>
+                        <label class="flex items-center gap-2 rounded-xl border border-zinc-200 bg-white py-1 pl-3.5 pr-2 text-xs font-medium text-zinc-500">
+                            Sort by
+                            <select id="sortBy" class="cursor-pointer rounded-lg bg-transparent py-1 text-xs font-semibold text-zinc-950">
+                                <option value="newest">Newest submitted</option>
+                                <option value="oldest">Oldest submitted</option>
+                            </select>
+                        </label>
+                        <% } %>
                     </div>
 
                     <div class="overflow-x-auto">
@@ -148,7 +159,7 @@
                                 </tr>
                                 <% } else {
                                     for (DriverApplicationModel item : pendingList) { %>
-                                <tr class="transition-colors hover:bg-zinc-50/80">
+                                <tr class="app-row transition-colors hover:bg-zinc-50/80">
                                     <td class="px-6 py-4 font-mono font-semibold text-zinc-700">#<%= item.getApplicationId() %></td>
                                     <td class="px-6 py-4">
                                         <p class="font-semibold text-zinc-950"><%= item.getDriverName() %></p>
@@ -158,7 +169,7 @@
                                         <p class="font-medium text-zinc-900"><%= item.getVehicleModel() %> (<%= item.getVehicleColor() %>)</p>
                                         <p class="font-mono text-[11px] text-zinc-500"><%= item.getVehiclePlateNumber() %></p>
                                     </td>
-                                    <td class="px-6 py-4 text-zinc-600"><%= item.getSubmittedAt() %></td>
+                                    <td class="submitted-at whitespace-nowrap px-6 py-4 text-zinc-600"><%= item.getSubmittedAt() %></td>
                                     <td class="px-6 py-4">
                                         <span class="inline-flex items-center gap-1.5 rounded-full bg-amber-50 px-2.5 py-0.5 text-[11px] font-semibold text-amber-700">
                                             <span class="h-1.5 w-1.5 rounded-full bg-amber-500"></span>
@@ -177,6 +188,13 @@
                             </tbody>
                         </table>
                     </div>
+
+                    <% if (pendingList != null && !pendingList.isEmpty()) { %>
+                    <div class="flex flex-wrap items-center justify-between gap-3 border-t border-zinc-100 px-6 py-3 text-xs text-zinc-500">
+                        <span id="pageInfo"></span>
+                        <div id="pageButtons" class="flex flex-wrap items-center gap-1 rounded-full bg-zinc-100 p-1"></div>
+                    </div>
+                    <% } %>
                 </section>
             </main>
         </div>
@@ -187,6 +205,60 @@
         document.getElementById('menuToggle').addEventListener('click', () => {
             sidebar.classList.toggle('-translate-x-full');
         });
+
+        // Show "2026-12-01 08:20:00.0" as "1 Dec 2026, 8:20 AM" (screen only)
+        const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+        document.querySelectorAll('.submitted-at').forEach(cell => {
+            cell.parentElement.dataset.date = cell.textContent.trim();
+            const m = cell.textContent.trim().match(/^(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2})/);
+            if (!m) return;
+            const hour = Number(m[4]);
+            cell.textContent = Number(m[3]) + ' ' + MONTHS[m[2] - 1] + ' ' + m[1] + ', ' +
+                (hour % 12 || 12) + ':' + m[5] + (hour < 12 ? ' AM' : ' PM');
+        });
+
+        // Pagination
+        const rows = Array.from(document.querySelectorAll('.app-row'));
+        if (rows.length) {
+            const PER_PAGE = 8;
+            const pages = Math.ceil(rows.length / PER_PAGE);
+            const sortBy = document.getElementById('sortBy');
+            const tbody = rows[0].parentElement;
+            let page = 1;
+
+            function render() {
+                const start = (page - 1) * PER_PAGE;
+                const direction = sortBy.value === 'oldest' ? 1 : -1;
+                rows.sort((a, b) => direction * a.dataset.date.localeCompare(b.dataset.date));
+                rows.forEach((row, i) => {
+                    tbody.appendChild(row);
+                    row.hidden = i < start || i >= start + PER_PAGE;
+                });
+
+                document.getElementById('pageInfo').textContent = 'Showing ' + (start + 1) + ' to ' +
+                    Math.min(start + PER_PAGE, rows.length) + ' of ' + rows.length + ' applications';
+
+                const buttons = document.getElementById('pageButtons');
+                buttons.innerHTML = '';
+                const addButton = (label, target, disabled) => {
+                    const b = document.createElement('button');
+                    b.type = 'button';
+                    b.textContent = label;
+                    b.disabled = disabled;
+                    b.className = 'h-8 min-w-8 rounded-full px-3 font-semibold transition-colors disabled:opacity-40 ' +
+                        (label === page ? 'bg-zinc-950 text-white' : 'text-zinc-600 enabled:hover:bg-white');
+                    b.addEventListener('click', () => { page = target; render(); });
+                    buttons.appendChild(b);
+                };
+
+                addButton('Prev', page - 1, page === 1);
+                for (let n = 1; n <= pages; n++) addButton(n, n, false);
+                addButton('Next', page + 1, page === pages);
+            }
+
+            sortBy.addEventListener('change', () => { page = 1; render(); });
+            render();
+        }
     </script>
 </body>
 </html>

@@ -1,6 +1,6 @@
 <%-- 
     Document   : register
-    Created on : 1 Dec 2026, 5:28:40 pm
+    Created on : 1 Dec 2026, 5:28:40 pm
     Author     : AHMAD DANISH AZHARIN BIN AHMAD JOSLI
 --%>
 
@@ -170,39 +170,40 @@
                                 id="studentStaffId"
                                 name="studentStaffId"
                                 required
-                                placeholder="e.g. 2024123456"
+                                placeholder="e.g. 2026123456"
                                 class="mt-2 block w-full rounded-xl border border-zinc-200 bg-white px-4 py-2.5 text-sm text-zinc-950 placeholder:text-zinc-400 shadow-2xs transition-all focus:border-zinc-950 focus:outline-none focus:ring-2 focus:ring-zinc-950/10">
                         </div>
                     </div>
 
-                    <div class="grid gap-4 sm:grid-cols-2">
-                        <div>
-                            <label for="email" class="block text-xs font-semibold uppercase tracking-wider text-zinc-600">
-                                Campus email
-                            </label>
-                            <input
-                                type="email"
-                                id="email"
-                                name="email"
-                                required
-                                autocomplete="email"
-                                placeholder="student@campus.edu"
-                                class="mt-2 block w-full rounded-xl border border-zinc-200 bg-white px-4 py-2.5 text-sm text-zinc-950 placeholder:text-zinc-400 shadow-2xs transition-all focus:border-zinc-950 focus:outline-none focus:ring-2 focus:ring-zinc-950/10">
-                        </div>
+                    <div>
+                        <label for="email" class="block text-xs font-semibold uppercase tracking-wider text-zinc-600">
+                            UiTM email
+                        </label>
+                        <input
+                            type="email"
+                            id="email"
+                            name="email"
+                            required
+                            autocomplete="email"
+                            pattern="[0-9]{10}@(student|staff)\.uitm\.edu\.my"
+                            title="Use your UiTM email, e.g. 2026123456@student.uitm.edu.my"
+                            placeholder="2026123456@student.uitm.edu.my"
+                            class="mt-2 block w-full rounded-xl border border-zinc-200 bg-white px-4 py-2.5 text-sm text-zinc-950 placeholder:text-zinc-400 shadow-2xs transition-all focus:border-zinc-950 focus:outline-none focus:ring-2 focus:ring-zinc-950/10">
+                        <p class="mt-1.5 text-xs text-zinc-500">Only @student.uitm.edu.my or @staff.uitm.edu.my</p>
+                    </div>
 
-                        <div>
-                            <label for="phoneNumber" class="block text-xs font-semibold uppercase tracking-wider text-zinc-600">
-                                Phone number
-                            </label>
-                            <input
-                                type="tel"
-                                id="phoneNumber"
-                                name="phoneNumber"
-                                required
-                                autocomplete="tel"
-                                placeholder="01X-XXXXXXX"
-                                class="mt-2 block w-full rounded-xl border border-zinc-200 bg-white px-4 py-2.5 text-sm text-zinc-950 placeholder:text-zinc-400 shadow-2xs transition-all focus:border-zinc-950 focus:outline-none focus:ring-2 focus:ring-zinc-950/10">
-                        </div>
+                    <div>
+                        <label for="phoneNumber" class="block text-xs font-semibold uppercase tracking-wider text-zinc-600">
+                            Phone number
+                        </label>
+                        <input
+                            type="tel"
+                            id="phoneNumber"
+                            name="phoneNumber"
+                            required
+                            autocomplete="tel"
+                            placeholder="01X-XXXXXXX"
+                            class="mt-2 block w-full rounded-xl border border-zinc-200 bg-white px-4 py-2.5 text-sm text-zinc-950 placeholder:text-zinc-400 shadow-2xs transition-all focus:border-zinc-950 focus:outline-none focus:ring-2 focus:ring-zinc-950/10">
                     </div>
 
                     <div class="grid gap-4 sm:grid-cols-2">

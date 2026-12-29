@@ -1,6 +1,6 @@
 <%-- 
     Document   : searchRoutes
-    Created on : 11 Dec 2026, 4:05:02 pm
+    Created on : 11 Dec 2026, 4:05:02 pm
     Author     : LOQ
 --%>
 
@@ -25,10 +25,10 @@
 </head>
 <body class="min-h-screen bg-zinc-50 font-sans text-zinc-950 antialiased">
 
-    <div class="flex min-h-screen">
+    <div class="flex h-screen overflow-hidden">
         <!-- Sidebar -->
-        <aside id="sidebar" class="fixed inset-y-0 left-0 z-40 flex w-64 -translate-x-full flex-col border-r border-zinc-200/80 bg-white transition-transform duration-200 lg:static lg:translate-x-0">
-            <div class="flex h-16 items-center gap-2.5 border-b border-zinc-100 px-6">
+        <aside id="sidebar" class="fixed inset-y-0 left-0 z-40 flex w-64 -translate-x-full flex-col overflow-y-auto border-r border-zinc-200/80 bg-white transition-transform duration-200 lg:sticky lg:top-0 lg:h-screen lg:shrink-0 lg:translate-x-0">
+            <div class="flex h-16 shrink-0 items-center gap-2.5 border-b border-zinc-100 px-6">
                 <span class="flex h-7 w-7 items-center justify-center rounded-lg bg-zinc-950 text-white">
                     <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                         <path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9A3.7 3.7 0 0 0 2 12v4c0 .6.4 1 1 1h2"/>
@@ -83,8 +83,8 @@
         </aside>
 
         <!-- Main Workspace -->
-        <div class="flex flex-1 flex-col">
-            <header class="sticky top-0 z-30 flex h-16 items-center justify-between border-b border-zinc-200/80 bg-white/80 px-6 backdrop-blur-md">
+        <div class="flex min-w-0 flex-1 flex-col overflow-y-auto">
+            <header class="sticky top-0 z-30 flex h-16 shrink-0 items-center justify-between border-b border-zinc-200/80 bg-white/80 px-6 backdrop-blur-md">
                 <div class="flex items-center gap-3">
                     <button id="menuToggle" type="button" class="rounded-lg border border-zinc-200 p-2 text-zinc-600 lg:hidden" aria-label="Toggle navigation">
                         <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="4" x2="20" y1="12" y2="12"/><line x1="4" x2="20" y1="6" y2="6"/><line x1="4" x2="20" y1="18" y2="18"/></svg>
@@ -98,11 +98,23 @@
             </header>
 
             <main class="mx-auto w-full max-w-5xl flex-1 space-y-6 p-6 lg:p-8">
-                <div>
-                    <h2 class="text-xl font-bold tracking-tight text-zinc-950">Available Campus Routes</h2>
-                    <p class="mt-1 text-sm text-zinc-500">
-                        Browse verified driver routes or filter by pickup point, destination, and travel date.
-                    </p>
+                <div class="flex flex-wrap items-end justify-between gap-4">
+                    <div>
+                        <h2 class="text-xl font-bold tracking-tight text-zinc-950">Available Campus Routes</h2>
+                        <p class="mt-1 text-sm text-zinc-500">
+                            Browse verified driver routes or filter by pickup point, destination, and travel date.
+                        </p>
+                    </div>
+                    <c:if test="${not empty routes}">
+                        <label class="flex items-center gap-2 rounded-xl border border-zinc-200 bg-white py-1 pl-3.5 pr-2 text-xs font-medium text-zinc-500 shadow-2xs">
+                            Sort by
+                            <select id="sortBy" class="cursor-pointer rounded-lg bg-transparent py-1.5 text-sm font-semibold text-zinc-950">
+                                <option value="date">Earliest date</option>
+                                <option value="fare">Lowest fare</option>
+                                <option value="seats">Most seats</option>
+                            </select>
+                        </label>
+                    </c:if>
                 </div>
 
                 <!-- UC9: Search Form -->
@@ -175,7 +187,7 @@
                         </div>
                     </c:when>
                     <c:otherwise>
-                        <div class="overflow-hidden rounded-2xl border border-zinc-200/80 bg-white shadow-xs">
+                        <div id="rideCard" class="overflow-hidden rounded-2xl border border-zinc-200/80 bg-white shadow-xs">
                             <div class="overflow-x-auto">
                                 <table class="w-full text-left text-sm">
                                     <thead class="border-b border-zinc-100 bg-zinc-50/70 text-[11px] font-semibold uppercase tracking-wider text-zinc-500">
@@ -190,7 +202,9 @@
                                     </thead>
                                     <tbody class="divide-y divide-zinc-100">
                                         <c:forEach var="route" items="${routes}">
-                                            <tr class="transition-colors hover:bg-zinc-50/60">
+                                            <tr class="ride-row transition-colors hover:bg-zinc-50/60"
+                                                data-date="<c:out value='${route.departureDate}'/>"
+                                                data-fare="${route.fare}" data-seats="${route.availableSeats}">
                                                 <td class="px-6 py-4">
                                                     <p class="font-semibold text-zinc-950"><c:out value="${route.origin}"/></p>
                                                     <p class="mt-0.5 text-xs text-zinc-500">to <c:out value="${route.destination}"/></p>
@@ -229,6 +243,14 @@
                                 </table>
                             </div>
                         </div>
+
+                        <p id="noMatch" hidden class="rounded-2xl border border-zinc-200 bg-white p-8 text-center text-sm text-zinc-500">
+                            No upcoming rides right now. Try a different search.
+                        </p>
+                        <div id="pager" class="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-zinc-200/80 bg-white px-4 py-3 text-xs text-zinc-500">
+                            <span id="pageInfo"></span>
+                            <div id="pageButtons" class="flex flex-wrap items-center gap-1 rounded-full bg-zinc-100 p-1"></div>
+                        </div>
                     </c:otherwise>
                 </c:choose>
             </main>
@@ -240,6 +262,83 @@
         document.getElementById('menuToggle').addEventListener('click', () => {
             sidebar.classList.toggle('-translate-x-full');
         });
+
+        // Note: avoid JavaScript template literals here, JSP would read them as EL
+        const allRows = Array.from(document.querySelectorAll('.ride-row'));
+        if (allRows.length) {
+            const PER_PAGE = 6;
+            const byId = id => document.getElementById(id);
+            const tbody = allRows[0].parentElement;
+            // A ride is gone once its date AND departure time have passed
+            function hasLeft(row) {
+                const date = row.dataset.date.slice(0, 10).split('-').map(Number);
+                const text = row.cells[2].querySelectorAll('p')[1].textContent;
+                const t = text.match(/(\d{1,2})[:.](\d{2})(?::\d{2})?\s*([ap]\.?m)?/i);
+                let hour = 23, minute = 59; // unreadable time: keep it until the day ends
+                if (t) {
+                    hour = Number(t[1]);
+                    minute = Number(t[2]);
+                    if (t[3]) hour = hour % 12 + (t[3][0].toLowerCase() === 'p' ? 12 : 0);
+                }
+                return new Date(date[0], date[1] - 1, date[2], hour, minute) < new Date();
+            }
+
+            // Hide rides that have already departed
+            const upcoming = allRows.filter(row => {
+                const past = hasLeft(row);
+                row.hidden = past;
+                return !past;
+            });
+
+            let page = 1;
+
+            function render() {
+                const sort = byId('sortBy').value;
+                const list = upcoming.slice();
+
+                list.sort((a, b) => {
+                    if (sort === 'fare') return a.dataset.fare - b.dataset.fare;
+                    if (sort === 'seats') return b.dataset.seats - a.dataset.seats;
+                    return a.dataset.date.localeCompare(b.dataset.date);
+                });
+
+                const pages = Math.max(1, Math.ceil(list.length / PER_PAGE));
+                page = Math.min(page, pages);
+                const start = (page - 1) * PER_PAGE;
+
+                upcoming.forEach(row => row.hidden = true);
+                list.forEach((row, i) => {
+                    tbody.appendChild(row);
+                    row.hidden = i < start || i >= start + PER_PAGE;
+                });
+
+                byId('rideCard').hidden = list.length === 0;
+                byId('noMatch').hidden = list.length > 0;
+                byId('pager').hidden = list.length === 0;
+                byId('pageInfo').textContent = 'Showing ' + (start + 1) + ' to ' +
+                    Math.min(start + PER_PAGE, list.length) + ' of ' + list.length + ' rides';
+
+                const buttons = byId('pageButtons');
+                buttons.innerHTML = '';
+                const addButton = (label, target, disabled) => {
+                    const b = document.createElement('button');
+                    b.type = 'button';
+                    b.textContent = label;
+                    b.disabled = disabled;
+                    b.className = 'h-8 min-w-8 rounded-full px-3 font-semibold transition-colors disabled:opacity-40 ' +
+                        (label === page ? 'bg-zinc-950 text-white' : 'text-zinc-600 enabled:hover:bg-white');
+                    b.addEventListener('click', () => { page = target; render(); });
+                    buttons.appendChild(b);
+                };
+
+                addButton('Prev', page - 1, page === 1);
+                for (let n = 1; n <= pages; n++) addButton(n, n, false);
+                addButton('Next', page + 1, page === pages);
+            }
+
+            byId('sortBy').addEventListener('change', () => { page = 1; render(); });
+            render();
+        }
     </script>
 </body>
 </html>

@@ -1,6 +1,6 @@
 <%-- 
     Document   : dashboard
-    Created on : 1 Dec 2026, 5:29:44 pm
+    Created on : 1 Dec 2026, 5:29:44 pm
     Author     : LOQ
 --%>
 
@@ -31,10 +31,10 @@
 </head>
 <body class="min-h-screen bg-zinc-50 font-sans text-zinc-950 antialiased">
 
-    <div class="flex min-h-screen">
+    <div class="flex h-screen overflow-hidden">
         <!-- Sidebar -->
-        <aside id="sidebar" class="fixed inset-y-0 left-0 z-40 flex w-64 -translate-x-full flex-col border-r border-zinc-200/80 bg-white transition-transform duration-200 lg:static lg:translate-x-0">
-            <div class="flex h-16 items-center gap-2.5 border-b border-zinc-100 px-6">
+        <aside id="sidebar" class="fixed inset-y-0 left-0 z-40 flex w-64 -translate-x-full flex-col overflow-y-auto border-r border-zinc-200/80 bg-white transition-transform duration-200 lg:sticky lg:top-0 lg:h-screen lg:shrink-0 lg:translate-x-0">
+            <div class="flex h-16 shrink-0 items-center gap-2.5 border-b border-zinc-100 px-6">
                 <span class="flex h-7 w-7 items-center justify-center rounded-lg bg-zinc-950 text-white">
                     <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                         <path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9A3.7 3.7 0 0 0 2 12v4c0 .6.4 1 1 1h2"/>
@@ -89,8 +89,8 @@
         </aside>
 
         <!-- Main Workspace -->
-        <div class="flex flex-1 flex-col">
-            <header class="sticky top-0 z-30 flex h-16 items-center justify-between border-b border-zinc-200/80 bg-white/80 px-6 backdrop-blur-md">
+        <div class="flex min-w-0 flex-1 flex-col overflow-y-auto">
+            <header class="sticky top-0 z-30 flex h-16 shrink-0 items-center justify-between border-b border-zinc-200/80 bg-white/80 px-6 backdrop-blur-md">
                 <div class="flex items-center gap-3">
                     <button id="menuToggle" type="button" class="rounded-lg border border-zinc-200 p-2 text-zinc-600 lg:hidden" aria-label="Toggle navigation">
                         <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="4" x2="20" y1="12" y2="12"/><line x1="4" x2="20" y1="6" y2="6"/><line x1="4" x2="20" y1="18" y2="18"/></svg>
@@ -115,7 +115,7 @@
                             <p class="mt-0.5 text-xs text-zinc-500">Filter available campus routes by pickup point, destination, and date.</p>
                         </div>
                         <a href="${pageContext.request.contextPath}/passenger/routes" class="text-xs font-semibold text-zinc-950 hover:underline">
-                            Browse all (${availableRoutesCount}) &rarr;
+                            Browse all (<span class="route-count">&ndash;</span>) &rarr;
                         </a>
                     </div>
                     <form action="${pageContext.request.contextPath}/passenger/routes" method="GET" class="grid gap-3 md:grid-cols-12">
@@ -156,7 +156,7 @@
                     <a href="${pageContext.request.contextPath}/passenger/routes"
                        class="block rounded-2xl border border-zinc-200/80 bg-white p-5 transition-colors hover:border-zinc-400">
                         <p class="text-xs font-medium text-zinc-500">Available Routes</p>
-                        <p class="mt-2 text-2xl font-bold tabular-nums text-emerald-600">${availableRoutesCount}</p>
+                        <p class="route-count mt-2 text-2xl font-bold tabular-nums text-emerald-600">&ndash;</p>
                         <p class="mt-1 text-xs text-zinc-400">Open for booking now &rarr;</p>
                     </a>
                 </section>
@@ -198,8 +198,8 @@
                                         </tr>
                                     </thead>
                                     <tbody class="divide-y divide-zinc-100">
-                                        <c:forEach var="b" items="${recentBookings}" end="4">
-                                            <tr>
+                                        <c:forEach var="b" items="${recentBookings}">
+                                            <tr class="booking-row">
                                                 <td class="px-6 py-3.5 font-semibold text-zinc-950">
                                                     <c:out value="${b.origin}"/> &rarr; <c:out value="${b.destination}"/>
                                                 </td>
@@ -225,6 +225,10 @@
                                     </tbody>
                                 </table>
                             </div>
+                            <div class="flex flex-wrap items-center justify-between gap-3 border-t border-zinc-100 px-6 py-3 text-xs text-zinc-500">
+                                <span id="pageInfo"></span>
+                                <div id="pageButtons" class="flex flex-wrap items-center gap-1 rounded-full bg-zinc-100 p-1"></div>
+                            </div>
                         </c:otherwise>
                     </c:choose>
                 </section>
@@ -237,6 +241,69 @@
         document.getElementById('menuToggle').addEventListener('click', () => {
             sidebar.classList.toggle('-translate-x-full');
         });
+
+        // A ride is gone once its date AND departure time have passed
+        function hasLeft(row) {
+            const date = row.dataset.date.slice(0, 10).split('-').map(Number);
+            const text = row.cells[2].querySelectorAll('p')[1].textContent;
+            const t = text.match(/(\d{1,2})[:.](\d{2})(?::\d{2})?\s*([ap]\.?m)?/i);
+            let hour = 23, minute = 59; // unreadable time: keep it until the day ends
+            if (t) {
+                hour = Number(t[1]);
+                minute = Number(t[2]);
+                if (t[3]) hour = hour % 12 + (t[3][0].toLowerCase() === 'p' ? 12 : 0);
+            }
+            return new Date(date[0], date[1] - 1, date[2], hour, minute) < new Date();
+        }
+
+        // Count upcoming routes by reading the Find a Ride page (screen only)
+        fetch('${pageContext.request.contextPath}/passenger/routes')
+            .then(response => {
+                if (!response.ok || response.redirected) throw new Error('Routes not loaded');
+                return response.text();
+            })
+            .then(html => {
+                const page = new DOMParser().parseFromString(html, 'text/html');
+                const count = Array.from(page.querySelectorAll('.ride-row'))
+                    .filter(row => !hasLeft(row)).length;
+                document.querySelectorAll('.route-count').forEach(el => el.textContent = count);
+            })
+            .catch(error => console.error(error));
+
+        // Pagination for bookings
+        const rows = Array.from(document.querySelectorAll('.booking-row'));
+        if (rows.length) {
+            const PER_PAGE = 6;
+            const pages = Math.ceil(rows.length / PER_PAGE);
+            let page = 1;
+
+            function render() {
+                const start = (page - 1) * PER_PAGE;
+                rows.forEach((row, i) => row.hidden = i < start || i >= start + PER_PAGE);
+
+                document.getElementById('pageInfo').textContent = 'Showing ' + (start + 1) + ' to ' +
+                    Math.min(start + PER_PAGE, rows.length) + ' of ' + rows.length + ' bookings';
+
+                const buttons = document.getElementById('pageButtons');
+                buttons.innerHTML = '';
+                const addButton = (label, target, disabled) => {
+                    const b = document.createElement('button');
+                    b.type = 'button';
+                    b.textContent = label;
+                    b.disabled = disabled;
+                    b.className = 'h-8 min-w-8 rounded-full px-3 font-semibold transition-colors disabled:opacity-40 ' +
+                        (label === page ? 'bg-zinc-950 text-white' : 'text-zinc-600 enabled:hover:bg-white');
+                    b.addEventListener('click', () => { page = target; render(); });
+                    buttons.appendChild(b);
+                };
+
+                addButton('Prev', page - 1, page === 1);
+                for (let n = 1; n <= pages; n++) addButton(n, n, false);
+                addButton('Next', page + 1, page === pages);
+            }
+
+            render();
+        }
     </script>
 </body>
 </html>
