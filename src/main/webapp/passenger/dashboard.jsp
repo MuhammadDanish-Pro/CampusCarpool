@@ -242,6 +242,20 @@
             sidebar.classList.toggle('-translate-x-full');
         });
 
+        // A ride is gone once its date AND departure time have passed
+        function hasLeft(row) {
+            const date = row.dataset.date.slice(0, 10).split('-').map(Number);
+            const text = row.cells[2].querySelectorAll('p')[1].textContent;
+            const t = text.match(/(\d{1,2})[:.](\d{2})(?::\d{2})?\s*([ap]\.?m)?/i);
+            let hour = 23, minute = 59; // unreadable time: keep it until the day ends
+            if (t) {
+                hour = Number(t[1]);
+                minute = Number(t[2]);
+                if (t[3]) hour = hour % 12 + (t[3][0].toLowerCase() === 'p' ? 12 : 0);
+            }
+            return new Date(date[0], date[1] - 1, date[2], hour, minute) < new Date();
+        }
+
         // Count upcoming routes by reading the Find a Ride page (screen only)
         fetch('${pageContext.request.contextPath}/passenger/routes')
             .then(response => {
@@ -250,12 +264,8 @@
             })
             .then(html => {
                 const page = new DOMParser().parseFromString(html, 'text/html');
-                const now = new Date();
-                const today = [now.getFullYear(),
-                    String(now.getMonth() + 1).padStart(2, '0'),
-                    String(now.getDate()).padStart(2, '0')].join('-');
                 const count = Array.from(page.querySelectorAll('.ride-row'))
-                    .filter(row => row.dataset.date.slice(0, 10) >= today).length;
+                    .filter(row => !hasLeft(row)).length;
                 document.querySelectorAll('.route-count').forEach(el => el.textContent = count);
             })
             .catch(error => console.error(error));

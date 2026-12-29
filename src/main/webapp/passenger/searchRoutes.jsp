@@ -269,14 +269,23 @@
             const PER_PAGE = 6;
             const byId = id => document.getElementById(id);
             const tbody = allRows[0].parentElement;
-            const now = new Date();
-            const today = [now.getFullYear(),
-                String(now.getMonth() + 1).padStart(2, '0'),
-                String(now.getDate()).padStart(2, '0')].join('-');
+            // A ride is gone once its date AND departure time have passed
+            function hasLeft(row) {
+                const date = row.dataset.date.slice(0, 10).split('-').map(Number);
+                const text = row.cells[2].querySelectorAll('p')[1].textContent;
+                const t = text.match(/(\d{1,2})[:.](\d{2})(?::\d{2})?\s*([ap]\.?m)?/i);
+                let hour = 23, minute = 59; // unreadable time: keep it until the day ends
+                if (t) {
+                    hour = Number(t[1]);
+                    minute = Number(t[2]);
+                    if (t[3]) hour = hour % 12 + (t[3][0].toLowerCase() === 'p' ? 12 : 0);
+                }
+                return new Date(date[0], date[1] - 1, date[2], hour, minute) < new Date();
+            }
 
-            // Hide past dates (today's rides still show)
+            // Hide rides that have already departed
             const upcoming = allRows.filter(row => {
-                const past = row.dataset.date.slice(0, 10) < today;
+                const past = hasLeft(row);
                 row.hidden = past;
                 return !past;
             });
