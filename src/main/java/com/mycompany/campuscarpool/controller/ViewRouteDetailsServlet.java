@@ -29,8 +29,7 @@ public class ViewRouteDetailsServlet extends HttpServlet {
     private final BookingDAO bookingDAO = new BookingDAO();
 
     @Override
-    protected void doGet(HttpServletRequest request, HttpServletResponse response)
-            throws ServletException, IOException {
+    protected void doGet(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
 
         HttpSession session = request.getSession(false);
         UserModel currentUser = (UserModel) session.getAttribute("user");
@@ -77,8 +76,7 @@ public class ViewRouteDetailsServlet extends HttpServlet {
         }
     }
 
-    private void forwardByRole(HttpServletRequest request, HttpServletResponse response, boolean isAdminRoute)
-            throws ServletException, IOException {
+    private void forwardByRole(HttpServletRequest request, HttpServletResponse response, boolean isAdminRoute) throws ServletException, IOException {
         String targetJsp = isAdminRoute ? "/admin/routeDetails.jsp" : "/passenger/routeDetails.jsp";
         request.getRequestDispatcher(targetJsp).forward(request, response);
     }

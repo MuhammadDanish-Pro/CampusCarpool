@@ -225,8 +225,7 @@ public class BookingDAO {
                    + "WHERE b.passenger_id = ? "
                    + "ORDER BY FIELD(b.status, 'Confirmed', 'Cancelled'), r.departure_date DESC, r.departure_time ASC";
 
-        try (Connection conn = DBConnection.getConnection();
-             PreparedStatement ps = conn.prepareStatement(sql)) {
+        try (Connection conn = DBConnection.getConnection(); PreparedStatement ps = conn.prepareStatement(sql)) {
             ps.setInt(1, passengerId);
             try (ResultSet rs = ps.executeQuery()) {
                 while (rs.next()) {
