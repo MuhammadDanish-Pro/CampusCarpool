@@ -5,8 +5,13 @@
 --%>
 
 <%@page contentType="text/html" pageEncoding="UTF-8"%>
+<%@taglib prefix="c" uri="jakarta.tags.core"%>
 <%
     String errorMsg = (String) request.getAttribute("error");
+    if ((errorMsg == null || errorMsg.isEmpty()) && "unauthorized".equals(request.getParameter("error"))) {
+        errorMsg = "Please sign in to access that page.";
+        request.setAttribute("error", errorMsg);
+    }
     String successMsg = (String) request.getAttribute("success");
     boolean loggedOut = "true".equals(request.getParameter("logout"));
     boolean registered = "true".equals(request.getParameter("registered"));
@@ -94,21 +99,21 @@
                 </div>
 
                 <!-- Alerts -->
-                <% if (errorMsg != null && !errorMsg.isEmpty()) { %>
+                <c:if test="${not empty error}">
                 <div class="mt-6 flex items-start gap-3 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700" role="alert">
                     <svg class="mt-0.5 h-4 w-4 shrink-0 text-red-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                         <circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/>
                     </svg>
-                    <span><%= errorMsg %></span>
+                    <span><c:out value="${error}"/></span>
                 </div>
-                <% } %>
+                </c:if>
 
                 <% if (successMsg != null && !successMsg.isEmpty()) { %>
                 <div class="mt-6 flex items-start gap-3 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800" role="status">
                     <svg class="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                         <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/>
                     </svg>
-                    <span><%= successMsg %></span>
+                    <span><c:out value="${success}"/></span>
                 </div>
                 <% } else if (registered) { %>
                 <div class="mt-6 flex items-start gap-3 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800" role="status">
@@ -138,7 +143,7 @@
                             name="email"
                             required
                             autocomplete="email"
-                            placeholder="student/staff.uitm.edu.my"
+                            placeholder="2026123456@student.uitm.edu.my"
                             class="mt-2 block w-full rounded-xl border border-zinc-200 bg-white px-4 py-2.5 text-sm text-zinc-950 placeholder:text-zinc-400 shadow-2xs transition-all focus:border-zinc-950 focus:outline-none focus:ring-2 focus:ring-zinc-950/10">
                     </div>
 

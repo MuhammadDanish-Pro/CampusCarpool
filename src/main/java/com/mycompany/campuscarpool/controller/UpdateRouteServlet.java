@@ -60,6 +60,12 @@ public class UpdateRouteServlet extends HttpServlet {
                 return;
             }
 
+            if (route.isDeparted() || "Completed".equalsIgnoreCase(route.getStatus())) {
+                session.setAttribute("flashError", "Departed or completed routes can no longer be edited.");
+                response.sendRedirect(request.getContextPath() + "/driver/routes");
+                return;
+            }
+
             request.setAttribute("routeId", route.getRouteId());
             request.setAttribute("bookedSeats", route.getBookedSeats());
             request.setAttribute("origin", route.getOrigin());
@@ -95,6 +101,12 @@ public class UpdateRouteServlet extends HttpServlet {
             RouteModel existing = routeDAO.findByIdAndDriver(routeId, currentUser.getUserId());
             if (existing == null) {
                 session.setAttribute("flashError", "Route update unavailable");
+                response.sendRedirect(request.getContextPath() + "/driver/routes");
+                return;
+            }
+
+            if (existing.isDeparted() || "Completed".equalsIgnoreCase(existing.getStatus())) {
+                session.setAttribute("flashError", "Departed or completed routes can no longer be edited.");
                 response.sendRedirect(request.getContextPath() + "/driver/routes");
                 return;
             }
@@ -183,6 +195,11 @@ public class UpdateRouteServlet extends HttpServlet {
                 request.getRequestDispatcher("/driver/editRoute.jsp").forward(request, response);
                 return;
             }
+            if (fare.stripTrailingZeros().scale() > 2) {
+                request.setAttribute("errorMessage", "Fare can have at most 2 decimal places.");
+                request.getRequestDispatcher("/driver/editRoute.jsp").forward(request, response);
+                return;
+            }
 
             RouteModel updated = new RouteModel();
             updated.setRouteId(routeId);
@@ -201,6 +218,18 @@ public class UpdateRouteServlet extends HttpServlet {
             } else if ("NOT_FOUND".equals(result)) {
                 session.setAttribute("flashError", "Route update unavailable");
                 response.sendRedirect(request.getContextPath() + "/driver/routes");
+            } else if ("TRIP_DEPARTED".equals(result)) {
+                session.setAttribute("flashError", "Departed or completed routes can no longer be edited.");
+                response.sendRedirect(request.getContextPath() + "/driver/routes");
+            } else if ("BOOKED_FIELDS_LOCKED".equals(result)) {
+                request.setAttribute("origin", existing.getOrigin());
+                request.setAttribute("destination", existing.getDestination());
+                request.setAttribute("departureDate", existing.getDepartureDate().toString());
+                request.setAttribute("departureTime", existing.getFormattedTimeInput());
+                request.setAttribute("fare", existing.getFare().toPlainString());
+                request.setAttribute("errorMessage",
+                        "Locations, schedule, and fare cannot be changed after passengers have booked. You may only adjust total seats.");
+                request.getRequestDispatcher("/driver/editRoute.jsp").forward(request, response);
             } else if (result.startsWith("SEATS_BELOW_BOOKED:")) {
                 String bookedCount = result.substring("SEATS_BELOW_BOOKED:".length());
                 request.setAttribute("bookedSeats", Integer.parseInt(bookedCount));

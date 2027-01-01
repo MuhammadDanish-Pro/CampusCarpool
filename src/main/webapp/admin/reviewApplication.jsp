@@ -5,18 +5,18 @@
 --%>
 
 <%@page contentType="text/html" pageEncoding="UTF-8"%>
-<%@page import="com.mycompany.campuscarpool.model.UserModel"%>
+<%@taglib prefix="c" uri="jakarta.tags.core"%>
 <%@page import="com.mycompany.campuscarpool.model.DriverApplicationModel"%>
 <%
-    UserModel currentUser = (UserModel) session.getAttribute("user");
-    String displayIdentity = (currentUser != null && currentUser.getFullName() != null)
-            ? currentUser.getFullName()
-            : "Administrator";
     DriverApplicationModel app = (DriverApplicationModel) request.getAttribute("application");
-    boolean isPending = (app != null && "Pending".equalsIgnoreCase(app.getStatus()));
+    if (app == null) {
+        response.sendRedirect(request.getContextPath() + "/admin/pending-drivers");
+        return;
+    }
+    boolean isPending = "Pending".equalsIgnoreCase(app.getStatus());
     boolean openRejectModal = Boolean.TRUE.equals(request.getAttribute("openRejectModal"));
-    boolean licenseIsPdf = (app != null && app.getLicenseImagePath() != null && app.getLicenseImagePath().toLowerCase().endsWith(".pdf"));
-    boolean vehicleIsPdf = (app != null && app.getVehicleRegistrationImagePath() != null && app.getVehicleRegistrationImagePath().toLowerCase().endsWith(".pdf"));
+    boolean licenseIsPdf = (app.getLicenseImagePath() != null && app.getLicenseImagePath().toLowerCase().endsWith(".pdf"));
+    boolean vehicleIsPdf = (app.getVehicleRegistrationImagePath() != null && app.getVehicleRegistrationImagePath().toLowerCase().endsWith(".pdf"));
 %>
 <!DOCTYPE html>
 <html lang="en">
@@ -52,7 +52,7 @@
             </div>
 
             <nav class="flex-1 space-y-1 p-4 text-sm font-medium">
-                <a href="${pageContext.request.contextPath}/admin/dashboard.jsp"
+                <a href="${pageContext.request.contextPath}/admin/dashboard"
                    class="flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-zinc-400 transition-colors hover:bg-white/5 hover:text-white">
                     <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                         <rect width="7" height="9" x="3" y="3" rx="1"/><rect width="7" height="5" x="14" y="3" rx="1"/><rect width="7" height="9" x="14" y="12" rx="1"/><rect width="7" height="5" x="3" y="16" rx="1"/>
@@ -85,7 +85,7 @@
             <div class="border-t border-white/10 p-4">
                 <div class="mb-3 rounded-xl bg-white/5 px-3.5 py-2.5">
                     <p class="text-[11px] font-medium text-zinc-500">Administrator</p>
-                    <p class="truncate text-xs font-semibold text-white"><%= displayIdentity %></p>
+                    <p class="truncate text-xs font-semibold text-white"><c:out value="${not empty sessionScope.user.fullName ? sessionScope.user.fullName : 'Administrator'}"/></p>
                 </div>
                 <a href="${pageContext.request.contextPath}/logout"
                    class="flex w-full items-center justify-center gap-2 rounded-xl border border-white/10 px-3.5 py-2 text-xs font-semibold text-zinc-300 transition-colors hover:border-red-500/40 hover:bg-red-500/10 hover:text-red-300">
@@ -113,11 +113,11 @@
             </header>
 
             <main class="mx-auto w-full max-w-5xl flex-1 space-y-6 p-6 lg:p-8">
-                <% if (request.getAttribute("errorMessage") != null) { %>
+                <c:if test="${not empty errorMessage}">
                 <div class="rounded-2xl border border-red-200 bg-red-50 px-4 py-3.5 text-sm font-medium text-red-800">
-                    ${errorMessage}
+                    <c:out value="${errorMessage}"/>
                 </div>
-                <% } %>
+                </c:if>
 
                 <!-- Applicant & Vehicle Details -->
                 <div class="grid gap-6 lg:grid-cols-2">
@@ -126,19 +126,19 @@
                         <dl class="mt-4 space-y-3.5 text-sm">
                             <div class="flex justify-between gap-4">
                                 <dt class="text-zinc-500">Full Name</dt>
-                                <dd class="font-semibold text-zinc-950">${application.driverName}</dd>
+                                <dd class="font-semibold text-zinc-950"><c:out value="${application.driverName}"/></dd>
                             </div>
                             <div class="flex justify-between gap-4">
                                 <dt class="text-zinc-500">Student / Staff ID</dt>
-                                <dd class="font-mono font-medium text-zinc-900">${application.driverStudentStaffId}</dd>
+                                <dd class="font-mono font-medium text-zinc-900"><c:out value="${application.driverStudentStaffId}"/></dd>
                             </div>
                             <div class="flex justify-between gap-4">
                                 <dt class="text-zinc-500">Campus Email</dt>
-                                <dd class="font-medium text-zinc-900">${application.driverEmail}</dd>
+                                <dd class="font-medium text-zinc-900"><c:out value="${application.driverEmail}"/></dd>
                             </div>
                             <div class="flex justify-between gap-4">
                                 <dt class="text-zinc-500">Phone Number</dt>
-                                <dd class="font-medium text-zinc-900">${application.driverPhone}</dd>
+                                <dd class="font-medium text-zinc-900"><c:out value="${application.driverPhone}"/></dd>
                             </div>
                         </dl>
                     </section>
@@ -148,19 +148,19 @@
                         <dl class="mt-4 space-y-3.5 text-sm">
                             <div class="flex justify-between gap-4">
                                 <dt class="text-zinc-500">License Number</dt>
-                                <dd class="font-mono font-semibold text-zinc-950">${application.licenseNumber}</dd>
+                                <dd class="font-mono font-semibold text-zinc-950"><c:out value="${application.licenseNumber}"/></dd>
                             </div>
                             <div class="flex justify-between gap-4">
                                 <dt class="text-zinc-500">Vehicle Plate</dt>
-                                <dd class="font-mono font-semibold text-zinc-950">${application.vehiclePlateNumber}</dd>
+                                <dd class="font-mono font-semibold text-zinc-950"><c:out value="${application.vehiclePlateNumber}"/></dd>
                             </div>
                             <div class="flex justify-between gap-4">
                                 <dt class="text-zinc-500">Vehicle Model</dt>
-                                <dd class="font-medium text-zinc-900">${application.vehicleModel} (${application.vehicleColor})</dd>
+                                <dd class="font-medium text-zinc-900"><c:out value="${application.vehicleModel}"/> (<c:out value="${application.vehicleColor}"/>)</dd>
                             </div>
                             <div class="flex justify-between gap-4">
                                 <dt class="text-zinc-500">Submitted At</dt>
-                                <dd class="font-medium text-zinc-900">${application.submittedAt}</dd>
+                                <dd class="font-medium text-zinc-900"><c:out value="${application.submittedAt}"/></dd>
                             </div>
                         </dl>
                     </section>
@@ -231,6 +231,7 @@
                         </button>
                         <form action="${pageContext.request.contextPath}/admin/approve-reject" method="POST"
                               onsubmit="return confirm('Approve this driver application?');">
+                            <input type="hidden" name="csrfToken" value="${sessionScope.csrfToken}">
                             <input type="hidden" name="applicationId" value="${application.applicationId}">
                             <input type="hidden" name="decision" value="Approve">
                             <button type="submit"
@@ -242,7 +243,7 @@
                 </section>
                 <% } else { %>
                 <div class="rounded-2xl border border-zinc-200 bg-zinc-100 px-6 py-4 text-xs font-medium text-zinc-700">
-                    This application has already been processed (Status: <strong>${application.status}</strong>).
+                    This application has already been processed (Status: <strong><c:out value="${application.status}"/></strong>).
                 </div>
                 <% } %>
             </main>
@@ -261,6 +262,7 @@
             <p class="mt-1 text-xs text-zinc-500">Provide a clear reason so the driver knows what to fix before resubmitting.</p>
 
             <form action="${pageContext.request.contextPath}/admin/approve-reject" method="POST" class="mt-4 space-y-4">
+                <input type="hidden" name="csrfToken" value="${sessionScope.csrfToken}">
                 <input type="hidden" name="applicationId" value="${application.applicationId}">
                 <input type="hidden" name="decision" value="Reject">
                 <div>

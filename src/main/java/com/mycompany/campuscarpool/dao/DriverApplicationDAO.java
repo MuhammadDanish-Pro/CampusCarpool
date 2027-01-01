@@ -43,6 +43,59 @@ public class DriverApplicationDAO {
         }
     }
 
+    //UC3: Atomically check for an active application and insert a new 'Pending' application
+    //Returns false if driver already has a Pending or Approved application
+    public boolean submitApplicationIfNoActive(DriverApplicationModel app) throws SQLException {
+        String lockDriverSql = "SELECT user_id FROM users WHERE user_id = ? FOR UPDATE";
+        String checkActiveSql = "SELECT COUNT(*) FROM driver_applications WHERE driver_id = ? AND status IN ('Pending', 'Approved')";
+        String insertSql = "INSERT INTO driver_applications (driver_id, license_number, license_image_path, vehicle_plate_number, vehicle_model, vehicle_color, vehicle_registration_image_path, status) VALUES (?, ?, ?, ?, ?, ?, ?, 'Pending')";
+
+        try (Connection conn = DBConnection.getConnection()) {
+            conn.setAutoCommit(false);
+            try {
+                try (PreparedStatement psLock = conn.prepareStatement(lockDriverSql)) {
+                    psLock.setInt(1, app.getDriverId());
+                    try (ResultSet rs = psLock.executeQuery()) {
+                        if (!rs.next()) {
+                            conn.rollback();
+                            return false;
+                        }
+                    }
+                }
+
+                try (PreparedStatement psCheck = conn.prepareStatement(checkActiveSql)) {
+                    psCheck.setInt(1, app.getDriverId());
+                    try (ResultSet rs = psCheck.executeQuery()) {
+                        if (rs.next() && rs.getInt(1) > 0) {
+                            conn.rollback();
+                            return false;
+                        }
+                    }
+                }
+
+                int inserted;
+                try (PreparedStatement psInsert = conn.prepareStatement(insertSql)) {
+                    psInsert.setInt(1, app.getDriverId());
+                    psInsert.setString(2, app.getLicenseNumber());
+                    psInsert.setString(3, app.getLicenseImagePath());
+                    psInsert.setString(4, app.getVehiclePlateNumber());
+                    psInsert.setString(5, app.getVehicleModel());
+                    psInsert.setString(6, app.getVehicleColor());
+                    psInsert.setString(7, app.getVehicleRegistrationImagePath());
+                    inserted = psInsert.executeUpdate();
+                }
+
+                conn.commit();
+                return inserted > 0;
+            } catch (SQLException e) {
+                conn.rollback();
+                throw e;
+            } finally {
+                conn.setAutoCommit(true);
+            }
+        }
+    }
+
     //UC3: Insert new driver verification application with status 'Pending'
     public boolean submitApplication(DriverApplicationModel app) throws SQLException {
         String sql = "INSERT INTO driver_applications (driver_id, license_number, license_image_path, vehicle_plate_number, vehicle_model, vehicle_color, vehicle_registration_image_path, status) VALUES (?, ?, ?, ?, ?, ?, ?, 'Pending')";

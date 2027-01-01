@@ -5,14 +5,14 @@
 --%>
 
 <%@page contentType="text/html" pageEncoding="UTF-8"%>
-<%@page import="com.mycompany.campuscarpool.model.UserModel"%>
+<%@taglib prefix="c" uri="jakarta.tags.core"%>
 <%@page import="com.mycompany.campuscarpool.model.DriverApplicationModel"%>
 <%
-    UserModel currentUser = (UserModel) session.getAttribute("user");
-    String displayIdentity = (currentUser != null && currentUser.getFullName() != null)
-            ? currentUser.getFullName()
-            : "Driver";
     DriverApplicationModel app = (DriverApplicationModel) request.getAttribute("application");
+    if (app == null && request.getAttribute("emptyMessage") == null) {
+        response.sendRedirect(request.getContextPath() + "/driver/approval-status");
+        return;
+    }
     String status = (app != null && app.getStatus() != null) ? app.getStatus() : "";
 %>
 <!DOCTYPE html>
@@ -49,7 +49,7 @@
             </div>
 
             <nav class="flex-1 space-y-1 p-4 text-sm font-medium">
-                <a href="${pageContext.request.contextPath}/driver/dashboard.jsp"
+                <a href="${pageContext.request.contextPath}/driver/dashboard"
                    class="flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-zinc-600 transition-colors hover:bg-zinc-100 hover:text-zinc-950">
                     <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                         <rect width="7" height="9" x="3" y="3" rx="1"/><rect width="7" height="5" x="14" y="3" rx="1"/><rect width="7" height="9" x="14" y="12" rx="1"/><rect width="7" height="5" x="3" y="16" rx="1"/>
@@ -89,7 +89,9 @@
             <div class="border-t border-zinc-100 p-4">
                 <div class="mb-3 rounded-xl bg-zinc-50 px-3.5 py-2.5">
                     <p class="text-[11px] font-medium text-zinc-400">Driver account</p>
-                    <p class="truncate text-xs font-semibold text-zinc-900"><%= displayIdentity %></p>
+                    <p class="truncate text-xs font-semibold text-zinc-900">
+                        <c:out value="${not empty sessionScope.user.fullName ? sessionScope.user.fullName : 'Driver'}"/>
+                    </p>
                 </div>
                 <a href="${pageContext.request.contextPath}/logout"
                    class="flex w-full items-center justify-center gap-2 rounded-xl border border-zinc-200 px-3.5 py-2 text-xs font-semibold text-zinc-700 transition-colors hover:border-red-200 hover:bg-red-50 hover:text-red-700">
@@ -113,14 +115,14 @@
             </header>
 
             <main class="mx-auto w-full max-w-3xl flex-1 space-y-6 p-6 lg:p-8">
-                <% if (request.getAttribute("successMessage") != null) { %>
+                <c:if test="${not empty successMessage}">
                 <div class="flex items-start gap-3 rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-3.5 text-sm text-emerald-800">
                     <svg class="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                         <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/>
                     </svg>
-                    <span class="font-medium">${successMessage}</span>
+                    <span class="font-medium"><c:out value="${successMessage}"/></span>
                 </div>
-                <% } %>
+                </c:if>
 
                 <% if (app == null) { %>
                 <!-- UC4 Ex1: No application found -->
@@ -130,7 +132,7 @@
                             <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/>
                         </svg>
                     </div>
-                    <h2 class="mt-4 text-base font-semibold text-zinc-950">${emptyMessage}</h2>
+                    <h2 class="mt-4 text-base font-semibold text-zinc-950"><c:out value="${emptyMessage}"/></h2>
                     <p class="mx-auto mt-1.5 max-w-sm text-xs leading-relaxed text-zinc-500">
                         You have not submitted your driving license and vehicle registration documents yet. Submit them now to get verified by Campus Security.
                     </p>
@@ -170,7 +172,7 @@
                     <!-- UC4 Alt1: Rejection Reason & Resubmit Option -->
                     <div class="border-b border-red-100 bg-red-50/70 px-6 py-4">
                         <p class="text-xs font-semibold uppercase tracking-wider text-red-700">Rejection Reason</p>
-                        <p class="mt-1 text-sm font-medium text-red-950">${application.rejectionReason}</p>
+                        <p class="mt-1 text-sm font-medium text-red-950"><c:out value="${application.rejectionReason}"/></p>
                         <div class="mt-4">
                             <a href="${pageContext.request.contextPath}/driver/submit-documents"
                                class="inline-flex items-center gap-2 rounded-xl bg-zinc-950 px-4 py-2 text-xs font-semibold text-white transition-all hover:bg-zinc-800">
@@ -183,28 +185,28 @@
                     <dl class="grid gap-x-6 gap-y-5 p-6 sm:grid-cols-2">
                         <div>
                             <dt class="text-xs font-medium text-zinc-500">License Number</dt>
-                            <dd class="mt-1 text-sm font-semibold text-zinc-950">${application.licenseNumber}</dd>
+                            <dd class="mt-1 text-sm font-semibold text-zinc-950"><c:out value="${application.licenseNumber}"/></dd>
                         </div>
                         <div>
                             <dt class="text-xs font-medium text-zinc-500">Vehicle Plate Number</dt>
-                            <dd class="mt-1 text-sm font-semibold text-zinc-950">${application.vehiclePlateNumber}</dd>
+                            <dd class="mt-1 text-sm font-semibold text-zinc-950"><c:out value="${application.vehiclePlateNumber}"/></dd>
                         </div>
                         <div>
                             <dt class="text-xs font-medium text-zinc-500">Vehicle Model</dt>
-                            <dd class="mt-1 text-sm font-semibold text-zinc-950">${application.vehicleModel}</dd>
+                            <dd class="mt-1 text-sm font-semibold text-zinc-950"><c:out value="${application.vehicleModel}"/></dd>
                         </div>
                         <div>
                             <dt class="text-xs font-medium text-zinc-500">Vehicle Color</dt>
-                            <dd class="mt-1 text-sm font-semibold text-zinc-950">${application.vehicleColor}</dd>
+                            <dd class="mt-1 text-sm font-semibold text-zinc-950"><c:out value="${application.vehicleColor}"/></dd>
                         </div>
                         <div>
                             <dt class="text-xs font-medium text-zinc-500">Submitted At</dt>
-                            <dd class="mt-1 text-sm font-medium text-zinc-800">${application.submittedAt}</dd>
+                            <dd class="mt-1 text-sm font-medium text-zinc-800"><c:out value="${application.submittedAt}"/></dd>
                         </div>
                         <div>
                             <dt class="text-xs font-medium text-zinc-500">Reviewed At</dt>
                             <dd class="mt-1 text-sm font-medium text-zinc-800">
-                                <%= (app.getReviewedAt() != null) ? app.getReviewedAt() : "Awaiting Security Admin review" %>
+                                <c:out value="${not empty application.reviewedAt ? application.reviewedAt : 'Awaiting Security Admin review'}"/>
                             </dd>
                         </div>
                     </dl>
@@ -230,7 +232,7 @@
                                 Create Route
                             </a>
                             <% } %>
-                            <a href="${pageContext.request.contextPath}/driver/dashboard.jsp"
+                            <a href="${pageContext.request.contextPath}/driver/dashboard"
                                class="rounded-xl border border-zinc-200 bg-white px-4 py-2 text-xs font-semibold text-zinc-700 hover:bg-zinc-50">
                                 Back to Dashboard
                             </a>

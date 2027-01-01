@@ -6,6 +6,12 @@
 
 <%@page contentType="text/html" pageEncoding="UTF-8"%>
 <%@taglib prefix="c" uri="jakarta.tags.core"%>
+<%
+    if (request.getAttribute("isApproved") == null) {
+        response.sendRedirect(request.getContextPath() + "/driver/create-route");
+        return;
+    }
+%>
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -40,7 +46,7 @@
             </div>
 
             <nav class="flex-1 space-y-1 p-4 text-sm font-medium">
-                <a href="${pageContext.request.contextPath}/driver/dashboard.jsp"
+                <a href="${pageContext.request.contextPath}/driver/dashboard"
                    class="flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-zinc-600 transition-colors hover:bg-zinc-100 hover:text-zinc-950">
                     <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                         <rect width="7" height="9" x="3" y="3" rx="1"/><rect width="7" height="5" x="14" y="3" rx="1"/><rect width="7" height="9" x="14" y="12" rx="1"/><rect width="7" height="5" x="3" y="16" rx="1"/>
@@ -158,6 +164,8 @@
                               method="POST"
                               class="rounded-2xl border border-zinc-200/80 bg-white p-6 shadow-xs sm:p-8">
 
+                            <input type="hidden" name="csrfToken" value="${sessionScope.csrfToken}">
+
                             <div class="space-y-6">
                                 <!-- Locations -->
                                 <div>
@@ -228,7 +236,7 @@
                                             <label for="fare" class="block text-xs font-semibold uppercase tracking-wider text-zinc-600">
                                                 Fare per Seat (RM)
                                             </label>
-                                            <input type="number" id="fare" name="fare" min="0" max="9999.99" step="0.50" required
+                                            <input type="number" id="fare" name="fare" min="0" max="9999.99" step="0.01" required
                                                    value="<c:out value='${fare}'/>"
                                                    placeholder="e.g., 5.00"
                                                    class="mt-1.5 w-full rounded-xl border border-zinc-200 bg-zinc-50/40 px-3.5 py-2.5 text-sm tabular-nums text-zinc-950 placeholder:text-zinc-400 focus:border-zinc-950 focus:bg-white focus:outline-none">

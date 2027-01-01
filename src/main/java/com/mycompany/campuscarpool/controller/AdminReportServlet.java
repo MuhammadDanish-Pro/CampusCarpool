@@ -23,6 +23,7 @@ import java.time.LocalDateTime;
 import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 
 @WebServlet("/admin/report")
@@ -63,7 +64,7 @@ public class AdminReportServlet extends HttpServlet {
         try (PrintWriter out = response.getWriter()) {
             out.println("Route ID,Origin,Destination,Driver,Departure Date,Departure Time,Total Seats,Confirmed Bookings,Cancelled Bookings,Remaining Seats,Fare (RM),Shared Fare Volume (RM),Occupancy (%),Status");
             for (Map<String, Object> r : rows) {
-                out.printf("%d,\"%s\",\"%s\",\"%s\",%s,%s,%d,%d,%d,%d,%.2f,%.2f,%.1f,%s%n",
+                out.printf(Locale.US, "%d,\"%s\",\"%s\",\"%s\",%s,%s,%d,%d,%d,%d,%.2f,%.2f,%.1f,%s%n",
                         r.get("routeId"),
                         escapeCsv(String.valueOf(r.get("origin"))),
                         escapeCsv(String.valueOf(r.get("destination"))),
@@ -83,6 +84,16 @@ public class AdminReportServlet extends HttpServlet {
     }
 
     private String escapeCsv(String val) {
-        return val.replace("\"", "\"\"");
+        if (val == null) {
+            return "";
+        }
+        String sanitized = val;
+        if (!sanitized.isEmpty()) {
+            char first = sanitized.charAt(0);
+            if (first == '=' || first == '+' || first == '-' || first == '@' || first == '\t' || first == '\r') {
+                sanitized = "'" + sanitized;
+            }
+        }
+        return sanitized.replace("\"", "\"\"");
     }
 }

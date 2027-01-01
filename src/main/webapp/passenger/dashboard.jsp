@@ -115,7 +115,7 @@
                             <p class="mt-0.5 text-xs text-zinc-500">Filter available campus routes by pickup point, destination, and date.</p>
                         </div>
                         <a href="${pageContext.request.contextPath}/passenger/routes" class="text-xs font-semibold text-zinc-950 hover:underline">
-                            Browse all (<span class="route-count">&ndash;</span>) &rarr;
+                            Browse all (${availableRoutesCount}) &rarr;
                         </a>
                     </div>
                     <form action="${pageContext.request.contextPath}/passenger/routes" method="GET" class="grid gap-3 md:grid-cols-12">
@@ -156,7 +156,7 @@
                     <a href="${pageContext.request.contextPath}/passenger/routes"
                        class="block rounded-2xl border border-zinc-200/80 bg-white p-5 transition-colors hover:border-zinc-400">
                         <p class="text-xs font-medium text-zinc-500">Available Routes</p>
-                        <p class="route-count mt-2 text-2xl font-bold tabular-nums text-emerald-600">&ndash;</p>
+                        <p class="mt-2 text-2xl font-bold tabular-nums text-emerald-600">${availableRoutesCount}</p>
                         <p class="mt-1 text-xs text-zinc-400">Open for booking now &rarr;</p>
                     </a>
                 </section>
@@ -210,9 +210,23 @@
                                                     RM <fmt:formatNumber value="${b.fare}" minFractionDigits="2" maxFractionDigits="2"/>
                                                 </td>
                                                 <td class="px-6 py-3.5">
-                                                    <span class="rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${b.status == 'Confirmed' ? 'bg-emerald-50 text-emerald-700' : 'bg-red-50 text-red-700'}">
-                                                        <c:out value="${b.status}"/>
-                                                    </span>
+                                                    <c:choose>
+                                                        <c:when test="${b.status == 'Cancelled'}">
+                                                            <span class="rounded-full bg-red-50 px-2.5 py-0.5 text-[11px] font-semibold text-red-700">
+                                                                Cancelled
+                                                            </span>
+                                                        </c:when>
+                                                        <c:when test="${b.completedTrip}">
+                                                            <span class="rounded-full bg-zinc-100 px-2.5 py-0.5 text-[11px] font-semibold text-zinc-700">
+                                                                Completed
+                                                            </span>
+                                                        </c:when>
+                                                        <c:otherwise>
+                                                            <span class="rounded-full bg-emerald-50 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-700">
+                                                                Confirmed
+                                                            </span>
+                                                        </c:otherwise>
+                                                    </c:choose>
                                                 </td>
                                                 <td class="px-6 py-3.5 text-right">
                                                     <a href="${pageContext.request.contextPath}/passenger/route-details?id=${b.routeId}"
@@ -241,34 +255,6 @@
         document.getElementById('menuToggle').addEventListener('click', () => {
             sidebar.classList.toggle('-translate-x-full');
         });
-
-        // A ride is gone once its date AND departure time have passed
-        function hasLeft(row) {
-            const date = row.dataset.date.slice(0, 10).split('-').map(Number);
-            const text = row.cells[2].querySelectorAll('p')[1].textContent;
-            const t = text.match(/(\d{1,2})[:.](\d{2})(?::\d{2})?\s*([ap]\.?m)?/i);
-            let hour = 23, minute = 59; // unreadable time: keep it until the day ends
-            if (t) {
-                hour = Number(t[1]);
-                minute = Number(t[2]);
-                if (t[3]) hour = hour % 12 + (t[3][0].toLowerCase() === 'p' ? 12 : 0);
-            }
-            return new Date(date[0], date[1] - 1, date[2], hour, minute) < new Date();
-        }
-
-        // Count upcoming routes by reading the Find a Ride page (screen only)
-        fetch('${pageContext.request.contextPath}/passenger/routes')
-            .then(response => {
-                if (!response.ok || response.redirected) throw new Error('Routes not loaded');
-                return response.text();
-            })
-            .then(html => {
-                const page = new DOMParser().parseFromString(html, 'text/html');
-                const count = Array.from(page.querySelectorAll('.ride-row'))
-                    .filter(row => !hasLeft(row)).length;
-                document.querySelectorAll('.route-count').forEach(el => el.textContent = count);
-            })
-            .catch(error => console.error(error));
 
         // Pagination for bookings
         const rows = Array.from(document.querySelectorAll('.booking-row'));

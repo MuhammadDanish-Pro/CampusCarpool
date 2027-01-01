@@ -5,12 +5,12 @@
 --%>
 
 <%@page contentType="text/html" pageEncoding="UTF-8"%>
-<%@page import="com.mycompany.campuscarpool.model.UserModel"%>
+<%@taglib prefix="c" uri="jakarta.tags.core"%>
 <%
-    UserModel currentUser = (UserModel) session.getAttribute("user");
-    String displayIdentity = (currentUser != null && currentUser.getFullName() != null)
-            ? currentUser.getFullName()
-            : "Driver";
+    if (request.getAttribute("hasActiveApplication") == null && request.getAttribute("errorMessage") == null) {
+        response.sendRedirect(request.getContextPath() + "/driver/submit-documents");
+        return;
+    }
     boolean hasActive = Boolean.TRUE.equals(request.getAttribute("hasActiveApplication"));
 %>
 <!DOCTYPE html>
@@ -47,7 +47,7 @@
             </div>
 
             <nav class="flex-1 space-y-1 p-4 text-sm font-medium">
-                <a href="${pageContext.request.contextPath}/driver/dashboard.jsp"
+                <a href="${pageContext.request.contextPath}/driver/dashboard"
                    class="flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-zinc-600 transition-colors hover:bg-zinc-100 hover:text-zinc-950">
                     <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                         <rect width="7" height="9" x="3" y="3" rx="1"/><rect width="7" height="5" x="14" y="3" rx="1"/><rect width="7" height="9" x="14" y="12" rx="1"/><rect width="7" height="5" x="3" y="16" rx="1"/>
@@ -87,7 +87,9 @@
             <div class="border-t border-zinc-100 p-4">
                 <div class="mb-3 rounded-xl bg-zinc-50 px-3.5 py-2.5">
                     <p class="text-[11px] font-medium text-zinc-400">Driver account</p>
-                    <p class="truncate text-xs font-semibold text-zinc-900"><%= displayIdentity %></p>
+                    <p class="truncate text-xs font-semibold text-zinc-900">
+                        <c:out value="${not empty sessionScope.user.fullName ? sessionScope.user.fullName : 'Driver'}"/>
+                    </p>
                 </div>
                 <a href="${pageContext.request.contextPath}/logout"
                    class="flex w-full items-center justify-center gap-2 rounded-xl border border-zinc-200 px-3.5 py-2 text-xs font-semibold text-zinc-700 transition-colors hover:border-red-200 hover:bg-red-50 hover:text-red-700">
@@ -122,14 +124,14 @@
                     </p>
                 </div>
 
-                <% if (request.getAttribute("errorMessage") != null) { %>
+                <c:if test="${not empty errorMessage}">
                 <div class="flex items-start gap-3 rounded-2xl border border-red-200 bg-red-50 px-4 py-3.5 text-sm text-red-800">
                     <svg class="mt-0.5 h-4 w-4 shrink-0 text-red-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                         <circle cx="12" cy="12" r="10"/><line x1="12" x2="12" y1="8" y2="12"/><line x1="12" x2="12.01" y1="16" y2="16"/>
                     </svg>
-                    <span class="font-medium">${errorMessage}</span>
+                    <span class="font-medium"><c:out value="${errorMessage}"/></span>
                 </div>
-                <% } %>
+                </c:if>
 
                 <% if (hasActive) { %>
                 <div class="rounded-2xl border border-amber-200 bg-amber-50 p-6">
@@ -155,6 +157,8 @@
                       enctype="multipart/form-data"
                       class="rounded-2xl border border-zinc-200/80 bg-white p-6 shadow-xs sm:p-8">
 
+                    <input type="hidden" name="csrfToken" value="${sessionScope.csrfToken}">
+
                     <div class="space-y-6">
                         <!-- License & Vehicle Details -->
                         <div>
@@ -165,7 +169,7 @@
                                         Driving License Number
                                     </label>
                                     <input type="text" id="licenseNumber" name="licenseNumber" maxlength="30" required
-                                           value="${licenseNumber}"
+                                           value="<c:out value='${licenseNumber}'/>"
                                            placeholder="e.g., D1234567"
                                            class="mt-1.5 w-full rounded-xl border border-zinc-200 bg-zinc-50/40 px-3.5 py-2.5 text-sm text-zinc-950 placeholder:text-zinc-400 focus:border-zinc-950 focus:bg-white focus:outline-none">
                                 </div>
@@ -174,7 +178,7 @@
                                         Vehicle Plate Number
                                     </label>
                                     <input type="text" id="vehiclePlateNumber" name="vehiclePlateNumber" maxlength="15" required
-                                           value="${vehiclePlateNumber}"
+                                           value="<c:out value='${vehiclePlateNumber}'/>"
                                            placeholder="e.g., TCD1234"
                                            class="mt-1.5 w-full rounded-xl border border-zinc-200 bg-zinc-50/40 px-3.5 py-2.5 text-sm uppercase text-zinc-950 placeholder:text-zinc-400 focus:border-zinc-950 focus:bg-white focus:outline-none">
                                 </div>
@@ -183,7 +187,7 @@
                                         Vehicle Make &amp; Model
                                     </label>
                                     <input type="text" id="vehicleModel" name="vehicleModel" maxlength="50" required
-                                           value="${vehicleModel}"
+                                           value="<c:out value='${vehicleModel}'/>"
                                            placeholder="e.g., Perodua Myvi"
                                            class="mt-1.5 w-full rounded-xl border border-zinc-200 bg-zinc-50/40 px-3.5 py-2.5 text-sm text-zinc-950 placeholder:text-zinc-400 focus:border-zinc-950 focus:bg-white focus:outline-none">
                                 </div>
@@ -192,7 +196,7 @@
                                         Vehicle Color
                                     </label>
                                     <input type="text" id="vehicleColor" name="vehicleColor" maxlength="30" required
-                                           value="${vehicleColor}"
+                                           value="<c:out value='${vehicleColor}'/>"
                                            placeholder="e.g., White"
                                            class="mt-1.5 w-full rounded-xl border border-zinc-200 bg-zinc-50/40 px-3.5 py-2.5 text-sm text-zinc-950 placeholder:text-zinc-400 focus:border-zinc-950 focus:bg-white focus:outline-none">
                                 </div>
@@ -228,7 +232,7 @@
                         </div>
 
                         <div class="flex items-center justify-end gap-3 border-t border-zinc-100 pt-5">
-                            <a href="${pageContext.request.contextPath}/driver/dashboard.jsp"
+                            <a href="${pageContext.request.contextPath}/driver/dashboard"
                                class="rounded-xl border border-zinc-200 px-4 py-2.5 text-xs font-semibold text-zinc-700 transition-colors hover:bg-zinc-50">
                                 Cancel
                             </a>

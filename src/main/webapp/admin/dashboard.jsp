@@ -6,6 +6,13 @@
 
 <%@page contentType="text/html" pageEncoding="UTF-8"%>
 <%@taglib prefix="c" uri="jakarta.tags.core"%>
+<%@taglib prefix="fmt" uri="jakarta.tags.fmt"%>
+<%
+    if (request.getAttribute("summary") == null) {
+        response.sendRedirect(request.getContextPath() + "/admin/dashboard");
+        return;
+    }
+%>
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -40,7 +47,7 @@
             </div>
 
             <nav class="flex-1 space-y-1 p-4 text-sm font-medium">
-                <a href="${pageContext.request.contextPath}/admin/dashboard.jsp"
+                <a href="${pageContext.request.contextPath}/admin/dashboard"
                    class="flex items-center gap-3 rounded-xl bg-white/10 px-3.5 py-2.5 text-white">
                     <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                         <rect width="7" height="9" x="3" y="3" rx="1"/><rect width="7" height="5" x="14" y="3" rx="1"/><rect width="7" height="9" x="14" y="12" rx="1"/><rect width="7" height="5" x="3" y="16" rx="1"/>
@@ -115,23 +122,25 @@
                 <section class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
                     <div class="rounded-2xl border border-zinc-200/80 bg-white p-5">
                         <p class="text-sm font-medium text-zinc-500">Campus Users</p>
-                        <p id="usersValue" class="mt-1 text-3xl font-bold tabular-nums tracking-tight">&ndash;</p>
-                        <p id="usersNote" class="mt-1 truncate text-xs text-zinc-500">Loading...</p>
+                        <p class="mt-1 text-3xl font-bold tabular-nums tracking-tight">${summary.totalUsers}</p>
+                        <p class="mt-1 truncate text-xs text-zinc-500">${summary.totalDrivers} drivers &middot; ${summary.totalPassengers} passengers</p>
                     </div>
                     <div class="rounded-2xl border border-zinc-200/80 bg-white p-5">
                         <p class="text-sm font-medium text-zinc-500">Awaiting Review</p>
-                        <p id="queueValue" class="mt-1 text-3xl font-bold tabular-nums tracking-tight">&ndash;</p>
-                        <p id="queueNote" class="mt-1 truncate text-xs text-zinc-500">Loading...</p>
+                        <p class="mt-1 text-3xl font-bold tabular-nums tracking-tight">${pendingQueueCount}</p>
+                        <p class="mt-1 truncate text-xs text-zinc-500">${pendingQueueCount > 0 ? 'Driver applications to check' : 'All caught up'}</p>
                     </div>
                     <div class="rounded-2xl border border-zinc-200/80 bg-white p-5">
                         <p class="text-sm font-medium text-zinc-500">Upcoming Routes</p>
-                        <p id="upcomingValue" class="mt-1 text-3xl font-bold tabular-nums tracking-tight">&ndash;</p>
-                        <p id="upcomingNote" class="mt-1 truncate text-xs text-zinc-500">Loading...</p>
+                        <p class="mt-1 text-3xl font-bold tabular-nums tracking-tight">${upcomingRoutesCount}</p>
+                        <p class="mt-1 truncate text-xs text-zinc-500">${totalRoutesCount} routes published in total</p>
                     </div>
                     <div class="rounded-2xl border border-zinc-200/80 bg-white p-5">
                         <p class="text-sm font-medium text-zinc-500">Confirmed Bookings</p>
-                        <p id="bookingsValue" class="mt-1 text-3xl font-bold tabular-nums tracking-tight">&ndash;</p>
-                        <p id="bookingsNote" class="mt-1 truncate text-xs text-zinc-500">Loading...</p>
+                        <p class="mt-1 text-3xl font-bold tabular-nums tracking-tight">${summary.confirmedBookings}</p>
+                        <p class="mt-1 truncate text-xs text-zinc-500">
+                            Est. shared fare: RM <fmt:formatNumber value="${summary.totalSharedFare}" minFractionDigits="2" maxFractionDigits="2"/>
+                        </p>
                     </div>
                 </section>
 
@@ -139,27 +148,31 @@
                     <div class="rounded-2xl border border-zinc-200/80 bg-white p-5">
                         <div>
                             <div class="flex items-center justify-between">
-                            <h3 class="text-sm font-semibold">Driver verification</h3>
-                            <a href="${pageContext.request.contextPath}/admin/report" class="text-xs font-semibold text-zinc-600 hover:text-zinc-950">Report &rarr;</a>
-                        </div>
+                                <h3 class="text-sm font-semibold">Driver verification</h3>
+                                <a href="${pageContext.request.contextPath}/admin/report" class="text-xs font-semibold text-zinc-600 hover:text-zinc-950">Report &rarr;</a>
+                            </div>
                             <div class="mt-4 flex h-2.5 gap-px overflow-hidden rounded-full bg-zinc-100">
-                                <div id="barApproved" class="w-0 bg-emerald-500 transition-all duration-1000 ease-out"></div>
-                                <div id="barPending" class="w-0 bg-amber-400 transition-all duration-1000 ease-out"></div>
-                                <div id="barRejected" class="w-0 bg-red-400 transition-all duration-1000 ease-out"></div>
+                                <div class="bg-emerald-500 transition-all duration-1000 ease-out" style="width: ${approvedPct}%"></div>
+                                <div class="bg-amber-400 transition-all duration-1000 ease-out" style="width: ${pendingPct}%"></div>
+                                <div class="bg-red-400 transition-all duration-1000 ease-out" style="width: ${rejectedPct}%"></div>
                             </div>
                             <div class="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-xs text-zinc-500">
-                                <span><span class="mr-1.5 inline-block h-2 w-2 rounded-full bg-emerald-500"></span>Approved <b id="approved" class="text-zinc-950">&ndash;</b></span><span><span class="mr-1.5 inline-block h-2 w-2 rounded-full bg-amber-400"></span>Pending <b id="pending" class="text-zinc-950">&ndash;</b></span><span><span class="mr-1.5 inline-block h-2 w-2 rounded-full bg-red-400"></span>Rejected <b id="rejected" class="text-zinc-950">&ndash;</b></span>
+                                <span><span class="mr-1.5 inline-block h-2 w-2 rounded-full bg-emerald-500"></span>Approved <b class="text-zinc-950">${summary.approvedApps}</b></span>
+                                <span><span class="mr-1.5 inline-block h-2 w-2 rounded-full bg-amber-400"></span>Pending <b class="text-zinc-950">${summary.pendingApps}</b></span>
+                                <span><span class="mr-1.5 inline-block h-2 w-2 rounded-full bg-red-400"></span>Rejected <b class="text-zinc-950">${summary.rejectedApps}</b></span>
                             </div>
                         </div>
                     </div>
                     <div class="rounded-2xl border border-zinc-200/80 bg-white p-5">
                         <div>
                             <h3 class="text-sm font-semibold">Seat utilization</h3>
-                            <p id="seatRate" class="mt-1 text-3xl font-bold tabular-nums">&ndash;</p>
+                            <p class="mt-1 text-3xl font-bold tabular-nums">
+                                <fmt:formatNumber value="${summary.utilizationRate}" maxFractionDigits="1"/>%
+                            </p>
                             <div class="mt-2 h-2.5 overflow-hidden rounded-full bg-zinc-100">
-                                <div id="seatBar" class="h-full w-0 bg-zinc-950 transition-all duration-1000 ease-out"></div>
+                                <div class="h-full bg-zinc-950 transition-all duration-1000 ease-out" style="width: ${summary.utilizationRate > 100 ? 100 : summary.utilizationRate}%"></div>
                             </div>
-                            <p id="seatNote" class="mt-2 text-xs text-zinc-500">Loading...</p>
+                            <p class="mt-2 text-xs text-zinc-500">${summary.filledSeats} of ${summary.totalCapacity} seats filled</p>
                         </div>
                     </div>
                 </section>
@@ -170,14 +183,52 @@
                             <h3 class="text-sm font-semibold">Pending applications</h3>
                             <a href="${pageContext.request.contextPath}/admin/pending-drivers" class="text-xs font-semibold text-zinc-600 hover:text-zinc-950">View queue &rarr;</a>
                         </div>
-                        <ul id="appList" class="mt-1 divide-y divide-zinc-100 text-sm"><li class="py-2.5 text-xs text-zinc-400">Loading...</li></ul>
+                        <ul class="mt-1 divide-y divide-zinc-100 text-sm">
+                            <c:choose>
+                                <c:when test="${empty topPendingApps}">
+                                    <li class="py-2.5 text-xs text-zinc-400">No pending applications</li>
+                                </c:when>
+                                <c:otherwise>
+                                    <c:forEach var="appItem" items="${topPendingApps}">
+                                        <li class="flex items-center justify-between gap-3 py-2.5">
+                                            <a href="${pageContext.request.contextPath}/admin/pending-drivers?id=${appItem.applicationId}"
+                                               class="truncate hover:underline">
+                                                <c:out value="${appItem.driverName}"/>
+                                            </a>
+                                            <span class="shrink-0 font-mono text-xs text-zinc-500">
+                                                <c:out value="${appItem.vehicleModel}"/> (<c:out value="${appItem.vehicleColor}"/>)
+                                            </span>
+                                        </li>
+                                    </c:forEach>
+                                </c:otherwise>
+                            </c:choose>
+                        </ul>
                     </div>
                     <div class="rounded-2xl border border-zinc-200/80 bg-white p-5">
                         <div class="flex items-center justify-between">
                             <h3 class="text-sm font-semibold">Next rides</h3>
                             <a href="${pageContext.request.contextPath}/admin/routes" class="text-xs font-semibold text-zinc-600 hover:text-zinc-950">All routes &rarr;</a>
                         </div>
-                        <ul id="rideList" class="mt-1 divide-y divide-zinc-100 text-sm"><li class="py-2.5 text-xs text-zinc-400">Loading...</li></ul>
+                        <ul class="mt-1 divide-y divide-zinc-100 text-sm">
+                            <c:choose>
+                                <c:when test="${empty topUpcomingRoutes}">
+                                    <li class="py-2.5 text-xs text-zinc-400">No upcoming rides</li>
+                                </c:when>
+                                <c:otherwise>
+                                    <c:forEach var="ride" items="${topUpcomingRoutes}">
+                                        <li class="flex items-center justify-between gap-3 py-2.5">
+                                            <a href="${pageContext.request.contextPath}/admin/route-details?id=${ride.routeId}"
+                                               class="truncate hover:underline">
+                                                <c:out value="${ride.origin}"/> to <c:out value="${ride.destination}"/>
+                                            </a>
+                                            <span class="shrink-0 font-mono text-xs text-zinc-500">
+                                                <c:out value="${ride.departureDate}"/> &middot; <c:out value="${ride.formattedTimeDisplay}"/>
+                                            </span>
+                                        </li>
+                                    </c:forEach>
+                                </c:otherwise>
+                            </c:choose>
+                        </ul>
                     </div>
                 </section>
             </main>
@@ -189,100 +240,6 @@
         document.getElementById('menuToggle').addEventListener('click', () => {
             sidebar.classList.toggle('-translate-x-full');
         });
-
-        // Reads the existing admin pages and shows their data (screen only).
-        // No JavaScript template literals: JSP would read them as EL.
-        const base = '${pageContext.request.contextPath}/admin/';
-        const byId = id => document.getElementById(id);
-        const show = (id, text) => byId(id).textContent = text;
-        const clean = el => el.textContent.replace(/\s+/g, ' ').trim();
-
-        function load(path) {
-            return fetch(base + path).then(response => {
-                if (!response.ok || response.redirected) throw new Error('Could not load ' + path);
-                return response.text();
-            }).then(html => new DOMParser().parseFromString(html, 'text/html'));
-        }
-
-        // textContent only, so names typed by users are never run as code
-        function fill(id, items, emptyText) {
-            const list = byId(id);
-            list.textContent = '';
-            if (!items.length) items = [{ title: emptyText, note: '' }];
-            items.forEach(item => {
-                const li = document.createElement('li');
-                li.className = 'flex items-center justify-between gap-3 py-2.5';
-                const title = document.createElement('span');
-                title.className = 'truncate';
-                title.textContent = item.title;
-                const note = document.createElement('span');
-                note.className = 'shrink-0 font-mono text-xs text-zinc-500';
-                note.textContent = item.note;
-                li.append(title, note);
-                list.appendChild(li);
-            });
-        }
-
-        function failed(ids) {
-            return error => {
-                console.error(error);
-                ids.forEach(id => show(id, 'Could not load'));
-            };
-        }
-
-        load('report').then(page => {
-            const cards = Array.from(page.querySelectorAll('main section.grid > div'))
-                .map(card => Array.from(card.querySelectorAll('p')).map(clean));
-            const users = cards[0], drivers = cards[1], seat = cards[2], booked = cards[3];
-            show('usersValue', users[1]);
-            show('usersNote', users[2]);
-            show('bookingsValue', booked[1]);
-            show('bookingsNote', booked[2]);
-
-            const approved = parseInt(drivers[1], 10) || 0;
-            const counts = drivers[2].match(/\d+/g) || [0, 0];
-            const pending = Number(counts[0]), rejected = Number(counts[1]);
-            show('approved', approved);
-            show('pending', pending);
-            show('rejected', rejected);
-            const total = approved + pending + rejected;
-            if (total) {
-                byId('barApproved').style.width = approved / total * 100 + '%';
-                byId('barPending').style.width = pending / total * 100 + '%';
-                byId('barRejected').style.width = rejected / total * 100 + '%';
-            }
-
-            show('seatRate', seat[1].replace(' %', '%'));
-            show('seatNote', seat[2]);
-            byId('seatBar').style.width = Math.min(parseFloat(seat[1]) || 0, 100) + '%';
-        }).catch(failed(['usersNote', 'bookingsNote', 'seatNote']));
-
-        load('pending-drivers').then(page => {
-            const rows = Array.from(page.querySelectorAll('.app-row'));
-            show('queueValue', rows.length);
-            show('queueNote', rows.length ? 'Driver applications to check' : 'All caught up');
-            rows.sort((a, b) => clean(b.cells[3]).localeCompare(clean(a.cells[3])));
-            fill('appList', rows.slice(0, 3).map(row => ({
-                title: clean(row.cells[1].querySelector('p')),
-                note: clean(row.cells[2].querySelector('p'))
-            })), 'No pending applications');
-        }).catch(failed(['queueNote', 'appList']));
-
-        load('routes').then(page => {
-            const now = new Date();
-            const today = [now.getFullYear(),
-                String(now.getMonth() + 1).padStart(2, '0'),
-                String(now.getDate()).padStart(2, '0')].join('-');
-            const rows = Array.from(page.querySelectorAll('.route-row'));
-            const upcoming = rows.filter(row => row.dataset.date.slice(0, 10) >= today)
-                .sort((a, b) => a.dataset.date.localeCompare(b.dataset.date));
-            show('upcomingValue', upcoming.length);
-            show('upcomingNote', rows.length + ' routes published in total');
-            fill('rideList', upcoming.slice(0, 3).map(row => {
-                const places = row.cells[2].querySelectorAll('p');
-                return { title: clean(places[0]) + ' ' + clean(places[1]), note: row.dataset.date };
-            }), 'No upcoming rides');
-        }).catch(failed(['upcomingNote', 'rideList']));
     </script>
 </body>
 </html>

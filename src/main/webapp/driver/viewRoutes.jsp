@@ -7,6 +7,12 @@
 <%@page contentType="text/html" pageEncoding="UTF-8"%>
 <%@taglib prefix="c" uri="jakarta.tags.core"%>
 <%@taglib prefix="fmt" uri="jakarta.tags.fmt"%>
+<%
+    if (request.getAttribute("routes") == null) {
+        response.sendRedirect(request.getContextPath() + "/driver/routes");
+        return;
+    }
+%>
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -41,7 +47,7 @@
             </div>
 
             <nav class="flex-1 space-y-1 p-4 text-sm font-medium">
-                <a href="${pageContext.request.contextPath}/driver/dashboard.jsp"
+                <a href="${pageContext.request.contextPath}/driver/dashboard"
                    class="flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-zinc-600 transition-colors hover:bg-zinc-100 hover:text-zinc-950">
                     <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                         <rect width="7" height="9" x="3" y="3" rx="1"/><rect width="7" height="5" x="14" y="3" rx="1"/><rect width="7" height="9" x="14" y="12" rx="1"/><rect width="7" height="5" x="3" y="16" rx="1"/>
@@ -187,7 +193,7 @@
                                     <tbody class="divide-y divide-zinc-100">
                                         <c:forEach var="route" items="${routes}">
                                             <tr class="route-row transition-colors hover:bg-zinc-50/60"
-                                                data-date="<c:out value='${route.departureDate}'/>"
+                                                data-date="<c:out value='${route.departureDate}'/>T<c:out value='${route.formattedTimeInput}'/>"
                                                 data-id="${route.routeId}">
                                                 <td class="px-6 py-4">
                                                     <p class="font-semibold text-zinc-950">
@@ -214,16 +220,16 @@
                                                 </td>
                                                 <td class="whitespace-nowrap px-6 py-4">
                                                     <c:choose>
+                                                        <c:when test="${route.departed or route.status == 'Completed'}">
+                                                            <span class="inline-flex items-center gap-1.5 rounded-full bg-zinc-100 px-2.5 py-1 text-xs font-semibold text-zinc-600">
+                                                                <span class="h-1.5 w-1.5 rounded-full bg-zinc-400"></span>
+                                                                Completed
+                                                            </span>
+                                                        </c:when>
                                                         <c:when test="${route.availableSeats == 0}">
                                                             <span class="inline-flex items-center gap-1.5 rounded-full bg-amber-50 px-2.5 py-1 text-xs font-semibold text-amber-700">
                                                                 <span class="h-1.5 w-1.5 rounded-full bg-amber-500"></span>
                                                                 Full
-                                                            </span>
-                                                        </c:when>
-                                                        <c:when test="${route.status == 'Completed'}">
-                                                            <span class="inline-flex items-center gap-1.5 rounded-full bg-zinc-100 px-2.5 py-1 text-xs font-semibold text-zinc-600">
-                                                                <span class="h-1.5 w-1.5 rounded-full bg-zinc-400"></span>
-                                                                Completed
                                                             </span>
                                                         </c:when>
                                                         <c:otherwise>
@@ -236,10 +242,12 @@
                                                 </td>
                                                 <td class="whitespace-nowrap px-6 py-4 text-right">
                                                     <div class="inline-flex items-center justify-end gap-2">
-                                                        <a href="${pageContext.request.contextPath}/driver/update-route?id=${route.routeId}"
-                                                           class="rounded-xl border border-zinc-200 bg-white px-3 py-1.5 text-xs font-semibold text-zinc-700 transition-colors hover:bg-zinc-50 hover:text-zinc-950">
-                                                            Edit
-                                                        </a>
+                                                        <c:if test="${not route.departed and route.status != 'Completed'}">
+                                                            <a href="${pageContext.request.contextPath}/driver/update-route?id=${route.routeId}"
+                                                               class="rounded-xl border border-zinc-200 bg-white px-3 py-1.5 text-xs font-semibold text-zinc-700 transition-colors hover:bg-zinc-50 hover:text-zinc-950">
+                                                                Edit
+                                                            </a>
+                                                        </c:if>
                                                         <button type="button"
                                                                 data-route-id="${route.routeId}"
                                                                 data-route-label="<c:out value='${route.origin} to ${route.destination}'/>"
@@ -287,6 +295,7 @@
             </div>
 
             <form action="${pageContext.request.contextPath}/driver/delete-route" method="POST" class="mt-6 flex items-center justify-end gap-2">
+                <input type="hidden" name="csrfToken" value="${sessionScope.csrfToken}">
                 <input type="hidden" name="routeId" id="deleteRouteIdInput" value="">
                 <button type="button" id="cancelDeleteModal"
                         class="rounded-xl border border-zinc-200 px-4 py-2 text-xs font-semibold text-zinc-700 transition-colors hover:bg-zinc-50">

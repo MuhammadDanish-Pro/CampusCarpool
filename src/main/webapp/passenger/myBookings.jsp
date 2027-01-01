@@ -7,6 +7,12 @@
 <%@page contentType="text/html" pageEncoding="UTF-8"%>
 <%@taglib prefix="c" uri="jakarta.tags.core"%>
 <%@taglib prefix="fmt" uri="jakarta.tags.fmt"%>
+<%
+    if (request.getAttribute("bookings") == null) {
+        response.sendRedirect(request.getContextPath() + "/passenger/bookings");
+        return;
+    }
+%>
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -164,7 +170,7 @@
                                     <tbody class="divide-y divide-zinc-100">
                                         <c:forEach var="b" items="${bookings}">
                                             <tr class="booking-row transition-colors hover:bg-zinc-50/60"
-                                                data-date="<c:out value='${b.departureDate}'/>"
+                                                data-date="<c:out value='${b.departureDate}'/>T<c:out value='${b.departureTime}'/>"
                                                 data-id="${b.bookingId}">
                                                 <td class="whitespace-nowrap px-6 py-4 font-mono text-xs font-semibold text-zinc-700">
                                                     #${b.bookingId}
@@ -215,15 +221,23 @@
                                                            class="rounded-xl border border-zinc-200 bg-white px-3 py-1.5 text-xs font-semibold text-zinc-700 transition-colors hover:bg-zinc-50 hover:text-zinc-950">
                                                             Details
                                                         </a>
-                                                        <c:if test="${b.status == 'Confirmed'}">
-                                                            <button type="button"
-                                                                    data-booking-id="${b.bookingId}"
-                                                                    data-route-label="<c:out value='${b.origin} to ${b.destination}'/>"
-                                                                    data-route-schedule="<c:out value='${b.departureDate} at ${b.formattedTimeDisplay}'/>"
-                                                                    class="cancel-booking-btn rounded-xl border border-red-200 bg-red-50/70 px-3 py-1.5 text-xs font-semibold text-red-700 transition-colors hover:bg-red-100">
-                                                                Cancel
-                                                            </button>
-                                                        </c:if>
+                                                        <c:choose>
+                                                            <c:when test="${b.cancellable}">
+                                                                <button type="button"
+                                                                        data-booking-id="${b.bookingId}"
+                                                                        data-route-label="<c:out value='${b.origin} to ${b.destination}'/>"
+                                                                        data-route-schedule="<c:out value='${b.departureDate} at ${b.formattedTimeDisplay}'/>"
+                                                                        class="cancel-booking-btn rounded-xl border border-red-200 bg-red-50/70 px-3 py-1.5 text-xs font-semibold text-red-700 transition-colors hover:bg-red-100">
+                                                                    Cancel
+                                                                </button>
+                                                            </c:when>
+                                                            <c:when test="${b.status == 'Confirmed' and not b.completedTrip}">
+                                                                <span class="rounded-xl border border-zinc-200 bg-zinc-50 px-3 py-1.5 text-xs font-medium text-zinc-400"
+                                                                      title="Cancellation is only allowed at least 1 hour before departure">
+                                                                    Cutoff passed
+                                                                </span>
+                                                            </c:when>
+                                                        </c:choose>
                                                     </div>
                                                 </td>
                                             </tr>
@@ -264,6 +278,7 @@
             </div>
 
             <form action="${pageContext.request.contextPath}/passenger/cancel-booking" method="POST" class="mt-6 flex items-center justify-end gap-2">
+                <input type="hidden" name="csrfToken" value="${sessionScope.csrfToken}">
                 <input type="hidden" name="bookingId" id="cancelBookingIdInput" value="">
                 <button type="button" id="dismissCancelModal"
                         class="rounded-xl border border-zinc-200 px-4 py-2 text-xs font-semibold text-zinc-700 transition-colors hover:bg-zinc-50">

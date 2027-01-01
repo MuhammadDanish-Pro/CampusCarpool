@@ -7,6 +7,12 @@
 <%@page contentType="text/html" pageEncoding="UTF-8"%>
 <%@taglib prefix="c" uri="jakarta.tags.core"%>
 <%@taglib prefix="fmt" uri="jakarta.tags.fmt"%>
+<%
+    if (request.getAttribute("summary") == null) {
+        response.sendRedirect(request.getContextPath() + "/admin/report");
+        return;
+    }
+%>
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -52,7 +58,7 @@
             </div>
 
             <nav class="flex-1 space-y-1 p-4 text-sm font-medium">
-                <a href="${pageContext.request.contextPath}/admin/dashboard.jsp"
+                <a href="${pageContext.request.contextPath}/admin/dashboard"
                    class="flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-zinc-400 transition-colors hover:bg-white/5 hover:text-white">
                     <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                         <rect width="7" height="9" x="3" y="3" rx="1"/><rect width="7" height="5" x="14" y="3" rx="1"/><rect width="7" height="9" x="14" y="12" rx="1"/><rect width="7" height="5" x="3" y="16" rx="1"/>
@@ -100,7 +106,12 @@
         <!-- Main Workspace -->
         <div class="flex min-w-0 flex-1 flex-col overflow-y-auto print:overflow-visible">
             <header class="no-print sticky top-0 z-30 flex h-16 shrink-0 items-center justify-between border-b border-zinc-200/80 bg-white/80 px-6 backdrop-blur-md">
-                <h1 class="text-base font-semibold tracking-tight text-zinc-950">System Utilization &amp; Ridership Report</h1>
+                <div class="flex items-center gap-3">
+                    <button id="menuToggle" type="button" class="rounded-lg border border-zinc-200 p-2 text-zinc-600 lg:hidden" aria-label="Toggle navigation">
+                        <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="4" x2="20" y1="12" y2="12"/><line x1="4" x2="20" y1="6" y2="6"/><line x1="4" x2="20" y1="18" y2="18"/></svg>
+                    </button>
+                    <h1 class="text-base font-semibold tracking-tight text-zinc-950">System Utilization &amp; Ridership Report</h1>
+                </div>
                 <div class="flex items-center gap-2">
                     <a href="${pageContext.request.contextPath}/admin/report?export=csv"
                        class="rounded-xl border border-zinc-200 bg-white px-3.5 py-2 text-xs font-semibold text-zinc-700 hover:bg-zinc-50">
@@ -210,6 +221,11 @@
     </div>
 
     <script>
+        const sidebar = document.getElementById('sidebar');
+        document.getElementById('menuToggle').addEventListener('click', () => {
+            sidebar.classList.toggle('-translate-x-full');
+        });
+
         // Pagination (screen only)
         const rows = Array.from(document.querySelectorAll('.report-row'));
         if (rows.length) {

@@ -5,8 +5,10 @@
 --%>
 
 <%@page contentType="text/html" pageEncoding="UTF-8"%>
+<%@taglib prefix="c" uri="jakarta.tags.core"%>
 <%
-    String errorMsg = (String) request.getAttribute("error");
+    String selectedRole = (String) request.getAttribute("role");
+    boolean isDriverSelected = "driver".equalsIgnoreCase(selectedRole);
 %>
 <!DOCTYPE html>
 <html lang="en">
@@ -103,14 +105,14 @@
                     </p>
                 </div>
 
-                <% if (errorMsg != null && !errorMsg.isEmpty()) { %>
+                <c:if test="${not empty error}">
                 <div class="mt-5 flex items-start gap-3 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700" role="alert">
                     <svg class="mt-0.5 h-4 w-4 shrink-0 text-red-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                         <circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/>
                     </svg>
-                    <span><%= errorMsg %></span>
+                    <span><c:out value="${error}"/></span>
                 </div>
-                <% } %>
+                </c:if>
 
                 <form action="${pageContext.request.contextPath}/register" method="POST" id="registerForm" class="mt-7 space-y-5">
 
@@ -119,7 +121,7 @@
                         <span class="block text-xs font-semibold uppercase tracking-wider text-zinc-600">Select role</span>
                         <div class="mt-2 grid grid-cols-2 gap-3">
                             <label class="relative cursor-pointer">
-                                <input type="radio" name="role" value="Passenger" checked class="peer sr-only">
+                                <input type="radio" name="role" value="passenger" <%= !isDriverSelected ? "checked" : "" %> class="peer sr-only">
                                 <div class="rounded-xl border border-zinc-200 bg-white p-4 transition-all hover:border-zinc-300 peer-checked:border-zinc-950 peer-checked:ring-1 peer-checked:ring-zinc-950 peer-checked:[&_.role-dot]:border-zinc-950 peer-checked:[&_.role-dot]:bg-zinc-950">
                                     <div class="flex items-center justify-between">
                                         <span class="text-sm font-semibold text-zinc-950">Passenger</span>
@@ -132,7 +134,7 @@
                             </label>
 
                             <label class="relative cursor-pointer">
-                                <input type="radio" name="role" value="Driver" class="peer sr-only">
+                                <input type="radio" name="role" value="driver" <%= isDriverSelected ? "checked" : "" %> class="peer sr-only">
                                 <div class="rounded-xl border border-zinc-200 bg-white p-4 transition-all hover:border-zinc-300 peer-checked:border-zinc-950 peer-checked:ring-1 peer-checked:ring-zinc-950 peer-checked:[&_.role-dot]:border-zinc-950 peer-checked:[&_.role-dot]:bg-zinc-950">
                                     <div class="flex items-center justify-between">
                                         <span class="text-sm font-semibold text-zinc-950">Driver</span>
@@ -155,7 +157,9 @@
                                 type="text"
                                 id="fullName"
                                 name="fullName"
+                                maxlength="100"
                                 required
+                                value="<c:out value='${fullName}'/>"
                                 autocomplete="name"
                                 placeholder="Full legal name"
                                 class="mt-2 block w-full rounded-xl border border-zinc-200 bg-white px-4 py-2.5 text-sm text-zinc-950 placeholder:text-zinc-400 shadow-2xs transition-all focus:border-zinc-950 focus:outline-none focus:ring-2 focus:ring-zinc-950/10">
@@ -169,7 +173,9 @@
                                 type="text"
                                 id="studentStaffId"
                                 name="studentStaffId"
+                                maxlength="20"
                                 required
+                                value="<c:out value='${studentStaffId}'/>"
                                 placeholder="e.g. 2026123456"
                                 class="mt-2 block w-full rounded-xl border border-zinc-200 bg-white px-4 py-2.5 text-sm text-zinc-950 placeholder:text-zinc-400 shadow-2xs transition-all focus:border-zinc-950 focus:outline-none focus:ring-2 focus:ring-zinc-950/10">
                         </div>
@@ -183,10 +189,12 @@
                             type="email"
                             id="email"
                             name="email"
+                            maxlength="100"
                             required
+                            value="<c:out value='${email}'/>"
                             autocomplete="email"
-                            pattern="[0-9]{10}@(student|staff)\.uitm\.edu\.my"
-                            title="Use your UiTM email, e.g. 2026123456@student.uitm.edu.my"
+                            pattern="([0-9]{10}@student|[a-zA-Z0-9._%+-]+@staff)\.uitm\.edu\.my"
+                            title="Use your UiTM email, e.g. 2026123456@student.uitm.edu.my or name@staff.uitm.edu.my"
                             placeholder="2026123456@student.uitm.edu.my"
                             class="mt-2 block w-full rounded-xl border border-zinc-200 bg-white px-4 py-2.5 text-sm text-zinc-950 placeholder:text-zinc-400 shadow-2xs transition-all focus:border-zinc-950 focus:outline-none focus:ring-2 focus:ring-zinc-950/10">
                         <p class="mt-1.5 text-xs text-zinc-500">Only @student.uitm.edu.my or @staff.uitm.edu.my</p>
@@ -200,7 +208,9 @@
                             type="tel"
                             id="phoneNumber"
                             name="phoneNumber"
+                            maxlength="15"
                             required
+                            value="<c:out value='${phoneNumber}'/>"
                             autocomplete="tel"
                             placeholder="01X-XXXXXXX"
                             class="mt-2 block w-full rounded-xl border border-zinc-200 bg-white px-4 py-2.5 text-sm text-zinc-950 placeholder:text-zinc-400 shadow-2xs transition-all focus:border-zinc-950 focus:outline-none focus:ring-2 focus:ring-zinc-950/10">

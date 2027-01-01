@@ -26,6 +26,11 @@ public class CancelBookingServlet extends HttpServlet {
     private final BookingDAO bookingDAO = new BookingDAO();
 
     @Override
+    protected void doGet(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
+        response.sendRedirect(request.getContextPath() + "/passenger/bookings");
+    }
+
+    @Override
     protected void doPost(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
 
         HttpSession session = request.getSession(false);

@@ -26,14 +26,14 @@ public class ReportDAO {
 
         String userSql = "SELECT "
                        + "COUNT(*) AS total_users, "
-                       + "SUM(CASE WHEN role = 'driver' THEN 1 ELSE 0 END) AS total_drivers, "
-                       + "SUM(CASE WHEN role = 'passenger' THEN 1 ELSE 0 END) AS total_passengers "
+                       + "COALESCE(SUM(CASE WHEN role = 'driver' THEN 1 ELSE 0 END), 0) AS total_drivers, "
+                       + "COALESCE(SUM(CASE WHEN role = 'passenger' THEN 1 ELSE 0 END), 0) AS total_passengers "
                        + "FROM users";
 
         String appSql = "SELECT "
-                      + "SUM(CASE WHEN status = 'Approved' THEN 1 ELSE 0 END) AS approved_apps, "
-                      + "SUM(CASE WHEN status = 'Pending' THEN 1 ELSE 0 END) AS pending_apps, "
-                      + "SUM(CASE WHEN status = 'Rejected' THEN 1 ELSE 0 END) AS rejected_apps "
+                      + "COALESCE(SUM(CASE WHEN status = 'Approved' THEN 1 ELSE 0 END), 0) AS approved_apps, "
+                      + "COALESCE(SUM(CASE WHEN status = 'Pending' THEN 1 ELSE 0 END), 0) AS pending_apps, "
+                      + "COALESCE(SUM(CASE WHEN status = 'Rejected' THEN 1 ELSE 0 END), 0) AS rejected_apps "
                       + "FROM driver_applications";
 
         String routeSql = "SELECT "
@@ -43,11 +43,12 @@ public class ReportDAO {
                         + "FROM routes WHERE status != 'Deleted'";
 
         String bookingSql = "SELECT "
-                          + "SUM(CASE WHEN b.status = 'Confirmed' THEN 1 ELSE 0 END) AS confirmed_bookings, "
-                          + "SUM(CASE WHEN b.status = 'Cancelled' THEN 1 ELSE 0 END) AS cancelled_bookings, "
+                          + "COALESCE(SUM(CASE WHEN b.status = 'Confirmed' THEN 1 ELSE 0 END), 0) AS confirmed_bookings, "
+                          + "COALESCE(SUM(CASE WHEN b.status = 'Cancelled' THEN 1 ELSE 0 END), 0) AS cancelled_bookings, "
                           + "COALESCE(SUM(CASE WHEN b.status = 'Confirmed' THEN r.fare ELSE 0 END), 0.00) AS total_shared_fare "
                           + "FROM bookings b "
-                          + "INNER JOIN routes r ON b.route_id = r.route_id";
+                          + "INNER JOIN routes r ON b.route_id = r.route_id "
+                          + "WHERE r.status != 'Deleted'";
 
         try (Connection conn = DBConnection.getConnection()) {
             try (PreparedStatement ps = conn.prepareStatement(userSql); ResultSet rs = ps.executeQuery()) {
@@ -88,8 +89,8 @@ public class ReportDAO {
         return stats;
     }
 
-    public List getRoutePerformanceReport() throws SQLException {
-        List rows = new ArrayList<>();
+    public List<Map<String, Object>> getRoutePerformanceReport() throws SQLException {
+        List<Map<String, Object>> rows = new ArrayList<>();
         String sql = "SELECT r.route_id, r.origin, r.destination, r.departure_date, r.departure_time, "
                    + "r.total_seats, r.available_seats, r.fare, r.status, u.full_name AS driver_name, "
                    + "COUNT(CASE WHEN b.status = 'Confirmed' THEN 1 END) AS confirmed_count, "

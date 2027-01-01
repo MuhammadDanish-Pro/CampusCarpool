@@ -100,6 +100,9 @@ public class DocumentImageServlet extends HttpServlet {
                 mimeType = "application/octet-stream";
             }
 
+            response.setHeader("Cache-Control", "no-cache, no-store, must-revalidate");
+            response.setHeader("Pragma", "no-cache");
+            response.setDateHeader("Expires", 0);
             response.setContentType(mimeType);
             response.setContentLengthLong(Files.size(filePath));
             response.setHeader("Content-Disposition", "inline; filename=\"" + filePath.getFileName().toString() + "\"");

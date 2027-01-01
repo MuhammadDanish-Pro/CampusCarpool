@@ -6,6 +6,12 @@
 
 <%@page contentType="text/html" pageEncoding="UTF-8"%>
 <%@taglib prefix="c" uri="jakarta.tags.core"%>
+<%
+    if (request.getAttribute("routeId") == null) {
+        response.sendRedirect(request.getContextPath() + "/driver/routes");
+        return;
+    }
+%>
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -40,7 +46,7 @@
             </div>
 
             <nav class="flex-1 space-y-1 p-4 text-sm font-medium">
-                <a href="${pageContext.request.contextPath}/driver/dashboard.jsp"
+                <a href="${pageContext.request.contextPath}/driver/dashboard"
                    class="flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-zinc-600 transition-colors hover:bg-zinc-100 hover:text-zinc-950">
                     <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                         <rect width="7" height="9" x="3" y="3" rx="1"/><rect width="7" height="5" x="14" y="3" rx="1"/><rect width="7" height="9" x="14" y="12" rx="1"/><rect width="7" height="5" x="3" y="16" rx="1"/>
@@ -127,12 +133,12 @@
                 </c:if>
 
                 <c:if test="${bookedSeats > 0}">
-                    <div class="flex items-start gap-3 rounded-2xl border border-zinc-200 bg-white px-4 py-3.5 text-xs text-zinc-600">
-                        <svg class="mt-0.5 h-4 w-4 shrink-0 text-zinc-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <div class="flex items-start gap-3 rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3.5 text-xs text-amber-900">
+                        <svg class="mt-0.5 h-4 w-4 shrink-0 text-amber-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                             <circle cx="12" cy="12" r="10"/><line x1="12" x2="12" y1="16" y2="12"/><line x1="12" x2="12.01" y1="8" y2="8"/>
                         </svg>
                         <span>
-                            This route currently has <strong class="font-semibold text-zinc-950">${bookedSeats}</strong> confirmed passenger booking(s). Total seats cannot be reduced below ${bookedSeats}.
+                            This route currently has <strong class="font-semibold text-amber-950">${bookedSeats}</strong> confirmed passenger booking(s). Pickup, destination, schedule, and fare are locked to protect booked passengers; you may still adjust total seats (minimum ${bookedSeats}).
                         </span>
                     </div>
                 </c:if>
@@ -141,6 +147,7 @@
                       method="POST"
                       class="rounded-2xl border border-zinc-200/80 bg-white p-6 shadow-xs sm:p-8">
 
+                    <input type="hidden" name="csrfToken" value="${sessionScope.csrfToken}">
                     <input type="hidden" name="routeId" value="${routeId}">
 
                     <div class="space-y-6">
@@ -152,16 +159,18 @@
                                         Origin (Pickup Point)
                                     </label>
                                     <input type="text" id="origin" name="origin" maxlength="150" required
+                                           ${bookedSeats > 0 ? 'readonly' : ''}
                                            value="<c:out value='${origin}'/>"
-                                           class="mt-1.5 w-full rounded-xl border border-zinc-200 bg-zinc-50/40 px-3.5 py-2.5 text-sm text-zinc-950 focus:border-zinc-950 focus:bg-white focus:outline-none">
+                                           class="mt-1.5 w-full rounded-xl border border-zinc-200 px-3.5 py-2.5 text-sm focus:outline-none ${bookedSeats > 0 ? 'cursor-not-allowed bg-zinc-100 text-zinc-500' : 'bg-zinc-50/40 text-zinc-950 focus:border-zinc-950 focus:bg-white'}">
                                 </div>
                                 <div>
                                     <label for="destination" class="block text-xs font-semibold uppercase tracking-wider text-zinc-600">
                                         Destination (Drop-off)
                                     </label>
                                     <input type="text" id="destination" name="destination" maxlength="150" required
+                                           ${bookedSeats > 0 ? 'readonly' : ''}
                                            value="<c:out value='${destination}'/>"
-                                           class="mt-1.5 w-full rounded-xl border border-zinc-200 bg-zinc-50/40 px-3.5 py-2.5 text-sm text-zinc-950 focus:border-zinc-950 focus:bg-white focus:outline-none">
+                                           class="mt-1.5 w-full rounded-xl border border-zinc-200 px-3.5 py-2.5 text-sm focus:outline-none ${bookedSeats > 0 ? 'cursor-not-allowed bg-zinc-100 text-zinc-500' : 'bg-zinc-50/40 text-zinc-950 focus:border-zinc-950 focus:bg-white'}">
                                 </div>
                             </div>
                         </div>
@@ -176,16 +185,18 @@
                                         Departure Date
                                     </label>
                                     <input type="date" id="departureDate" name="departureDate" min="${todayDate}" required
+                                           ${bookedSeats > 0 ? 'readonly' : ''}
                                            value="<c:out value='${departureDate}'/>"
-                                           class="mt-1.5 w-full rounded-xl border border-zinc-200 bg-zinc-50/40 px-3.5 py-2.5 text-sm text-zinc-950 focus:border-zinc-950 focus:bg-white focus:outline-none">
+                                           class="mt-1.5 w-full rounded-xl border border-zinc-200 px-3.5 py-2.5 text-sm focus:outline-none ${bookedSeats > 0 ? 'cursor-not-allowed bg-zinc-100 text-zinc-500' : 'bg-zinc-50/40 text-zinc-950 focus:border-zinc-950 focus:bg-white'}">
                                 </div>
                                 <div>
                                     <label for="departureTime" class="block text-xs font-semibold uppercase tracking-wider text-zinc-600">
                                         Departure Time
                                     </label>
                                     <input type="time" id="departureTime" name="departureTime" required
+                                           ${bookedSeats > 0 ? 'readonly' : ''}
                                            value="<c:out value='${departureTime}'/>"
-                                           class="mt-1.5 w-full rounded-xl border border-zinc-200 bg-zinc-50/40 px-3.5 py-2.5 text-sm text-zinc-950 focus:border-zinc-950 focus:bg-white focus:outline-none">
+                                           class="mt-1.5 w-full rounded-xl border border-zinc-200 px-3.5 py-2.5 text-sm focus:outline-none ${bookedSeats > 0 ? 'cursor-not-allowed bg-zinc-100 text-zinc-500' : 'bg-zinc-50/40 text-zinc-950 focus:border-zinc-950 focus:bg-white'}">
                                 </div>
                             </div>
                         </div>
@@ -209,9 +220,10 @@
                                     <label for="fare" class="block text-xs font-semibold uppercase tracking-wider text-zinc-600">
                                         Fare per Seat (RM)
                                     </label>
-                                    <input type="number" id="fare" name="fare" min="0" max="9999.99" step="0.50" required
+                                    <input type="number" id="fare" name="fare" min="0" max="9999.99" step="0.01" required
+                                           ${bookedSeats > 0 ? 'readonly' : ''}
                                            value="<c:out value='${fare}'/>"
-                                           class="mt-1.5 w-full rounded-xl border border-zinc-200 bg-zinc-50/40 px-3.5 py-2.5 text-sm tabular-nums text-zinc-950 focus:border-zinc-950 focus:bg-white focus:outline-none">
+                                           class="mt-1.5 w-full rounded-xl border border-zinc-200 px-3.5 py-2.5 text-sm tabular-nums focus:outline-none ${bookedSeats > 0 ? 'cursor-not-allowed bg-zinc-100 text-zinc-500' : 'bg-zinc-50/40 text-zinc-950 focus:border-zinc-950 focus:bg-white'}">
                                 </div>
                             </div>
                         </div>

@@ -10,15 +10,22 @@ package com.mycompany.campuscarpool.dao;
  */
 
 import com.mycompany.campuscarpool.model.RouteModel;
+import java.math.BigDecimal;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.sql.Time;
+import java.sql.Timestamp;
+import java.time.LocalDateTime;
+import java.time.ZoneId;
 import java.util.ArrayList;
 import java.util.List;
 import java.sql.Date;
 
 public class RouteDAO {
+
+    private static final ZoneId MY_ZONE = ZoneId.of("Asia/Kuala_Lumpur");
 
     // UC5: Create a new route (available_seats starts equal to total_seats, status = 'Active')
     public boolean createRoute(RouteModel route) throws SQLException {
@@ -90,10 +97,11 @@ public class RouteDAO {
         }
     }
 
-    // UC7: Atomically validate booked seats and update route details inside a transaction
-    // Returns: "OK", "NOT_FOUND", or "SEATS_BELOW_BOOKED:<count>"
+    // UC7: Atomically validate booked seats, departure status, and update route details inside a transaction
+    // Returns: "OK", "NOT_FOUND", "TRIP_DEPARTED", "BOOKED_FIELDS_LOCKED", or "SEATS_BELOW_BOOKED:<count>"
     public String updateRoute(RouteModel route) throws SQLException {
-        String lockRouteSql = "SELECT route_id FROM routes WHERE route_id = ? AND driver_id = ? AND status != 'Deleted' FOR UPDATE";
+        String lockRouteSql = "SELECT origin, destination, departure_date, departure_time, fare, status "
+                            + "FROM routes WHERE route_id = ? AND driver_id = ? AND status != 'Deleted' FOR UPDATE";
         String countBookedSql = "SELECT COUNT(*) FROM bookings WHERE route_id = ? AND status = 'Confirmed'";
         String updateSql = "UPDATE routes "
                          + "SET origin = ?, destination = ?, departure_date = ?, departure_time = ?, "
@@ -103,6 +111,13 @@ public class RouteDAO {
         try (Connection conn = DBConnection.getConnection()) {
             conn.setAutoCommit(false);
             try {
+                String existingOrigin;
+                String existingDestination;
+                Date existingDate;
+                Time existingTime;
+                BigDecimal existingFare;
+                String existingStatus;
+
                 // 1. Verify route exists and belongs to driver
                 try (PreparedStatement psLock = conn.prepareStatement(lockRouteSql)) {
                     psLock.setInt(1, route.getRouteId());
@@ -112,7 +127,22 @@ public class RouteDAO {
                             conn.rollback();
                             return "NOT_FOUND";
                         }
+                        existingOrigin = rs.getString("origin");
+                        existingDestination = rs.getString("destination");
+                        existingDate = rs.getDate("departure_date");
+                        existingTime = rs.getTime("departure_time");
+                        existingFare = rs.getBigDecimal("fare");
+                        existingStatus = rs.getString("status");
                     }
+                }
+
+                // Prevent editing already departed or completed trips
+                LocalDateTime existingDeparture = LocalDateTime.of(
+                        existingDate.toLocalDate(), existingTime.toLocalTime());
+                if ("Completed".equalsIgnoreCase(existingStatus)
+                        || !LocalDateTime.now(MY_ZONE).isBefore(existingDeparture)) {
+                    conn.rollback();
+                    return "TRIP_DEPARTED";
                 }
 
                 // 2. Check confirmed bookings count so total_seats never drops below booked seats
@@ -129,6 +159,19 @@ public class RouteDAO {
                 if (route.getTotalSeats() < bookedSeats) {
                     conn.rollback();
                     return "SEATS_BELOW_BOOKED:" + bookedSeats;
+                }
+
+                // If passengers have already booked, lock locations, schedule, and fare to prevent bait-and-switch
+                if (bookedSeats > 0) {
+                    boolean unchanged = existingOrigin.equals(route.getOrigin())
+                            && existingDestination.equals(route.getDestination())
+                            && existingDate.toLocalDate().equals(route.getDepartureDate().toLocalDate())
+                            && existingTime.toLocalTime().equals(route.getDepartureTime().toLocalTime())
+                            && existingFare.compareTo(route.getFare()) == 0;
+                    if (!unchanged) {
+                        conn.rollback();
+                        return "BOOKED_FIELDS_LOCKED";
+                    }
                 }
 
                 int newAvailableSeats = route.getTotalSeats() - bookedSeats;
@@ -221,7 +264,7 @@ public class RouteDAO {
         }
     }
     
-    // UC9 (Initial Load): List all active routes with available seats, joined with verified driver & vehicle info
+    // UC9 (Initial Load): List all upcoming active routes with available seats, joined with verified driver & vehicle info
     public List<RouteModel> findAllAvailableRoutes() throws SQLException {
         List<RouteModel> routes = new ArrayList<>();
         String sql = "SELECT r.*, "
@@ -236,19 +279,22 @@ public class RouteDAO {
                    + "    ORDER BY da2.reviewed_at DESC, da2.application_id DESC LIMIT 1"
                    + ") "
                    + "WHERE r.status = 'Active' AND r.available_seats > 0 "
+                   + "AND TIMESTAMP(r.departure_date, r.departure_time) > ? "
                    + "ORDER BY r.departure_date ASC, r.departure_time ASC";
 
         try (Connection conn = DBConnection.getConnection();
-             PreparedStatement ps = conn.prepareStatement(sql);
-             ResultSet rs = ps.executeQuery()) {
-            while (rs.next()) {
-                routes.add(mapDetailedRow(rs));
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setTimestamp(1, Timestamp.valueOf(LocalDateTime.now(MY_ZONE)));
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    routes.add(mapDetailedRow(rs));
+                }
             }
         }
         return routes;
     }
 
-    // UC9 (Search Filter): Search active routes with available seats by origin, destination, and travel date
+    // UC9 (Search Filter): Search upcoming active routes with available seats by origin, destination, and travel date
     public List<RouteModel> searchAvailableRoutes(String origin, String destination, Date departureDate) throws SQLException {
         List<RouteModel> routes = new ArrayList<>();
         String sql = "SELECT r.*, "
@@ -264,6 +310,7 @@ public class RouteDAO {
                    + ") "
                    + "WHERE r.status = 'Active' "
                    + "AND r.available_seats > 0 "
+                   + "AND TIMESTAMP(r.departure_date, r.departure_time) > ? "
                    + "AND LOWER(r.origin) LIKE LOWER(?) "
                    + "AND LOWER(r.destination) LIKE LOWER(?) "
                    + "AND r.departure_date = ? "
@@ -271,9 +318,10 @@ public class RouteDAO {
 
         try (Connection conn = DBConnection.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql)) {
-            ps.setString(1, "%" + origin.trim() + "%");
-            ps.setString(2, "%" + destination.trim() + "%");
-            ps.setDate(3, departureDate);
+            ps.setTimestamp(1, Timestamp.valueOf(LocalDateTime.now(MY_ZONE)));
+            ps.setString(2, "%" + origin.trim() + "%");
+            ps.setString(3, "%" + destination.trim() + "%");
+            ps.setDate(4, departureDate);
 
             try (ResultSet rs = ps.executeQuery()) {
                 while (rs.next()) {

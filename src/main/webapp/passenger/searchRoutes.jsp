@@ -7,6 +7,12 @@
 <%@page contentType="text/html" pageEncoding="UTF-8"%>
 <%@taglib prefix="c" uri="jakarta.tags.core"%>
 <%@taglib prefix="fmt" uri="jakarta.tags.fmt"%>
+<%
+    if (request.getAttribute("routes") == null) {
+        response.sendRedirect(request.getContextPath() + "/passenger/routes");
+        return;
+    }
+%>
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -203,7 +209,7 @@
                                     <tbody class="divide-y divide-zinc-100">
                                         <c:forEach var="route" items="${routes}">
                                             <tr class="ride-row transition-colors hover:bg-zinc-50/60"
-                                                data-date="<c:out value='${route.departureDate}'/>"
+                                                data-date="<c:out value='${route.departureDate}'/>T<c:out value='${route.formattedTimeInput}'/>"
                                                 data-fare="${route.fare}" data-seats="${route.availableSeats}">
                                                 <td class="px-6 py-4">
                                                     <p class="font-semibold text-zinc-950"><c:out value="${route.origin}"/></p>
@@ -263,38 +269,17 @@
             sidebar.classList.toggle('-translate-x-full');
         });
 
-        // Note: avoid JavaScript template literals here, JSP would read them as EL
+        // Sorting and pagination (upcoming filtering is handled server-side in SQL)
         const allRows = Array.from(document.querySelectorAll('.ride-row'));
         if (allRows.length) {
             const PER_PAGE = 6;
             const byId = id => document.getElementById(id);
             const tbody = allRows[0].parentElement;
-            // A ride is gone once its date AND departure time have passed
-            function hasLeft(row) {
-                const date = row.dataset.date.slice(0, 10).split('-').map(Number);
-                const text = row.cells[2].querySelectorAll('p')[1].textContent;
-                const t = text.match(/(\d{1,2})[:.](\d{2})(?::\d{2})?\s*([ap]\.?m)?/i);
-                let hour = 23, minute = 59; // unreadable time: keep it until the day ends
-                if (t) {
-                    hour = Number(t[1]);
-                    minute = Number(t[2]);
-                    if (t[3]) hour = hour % 12 + (t[3][0].toLowerCase() === 'p' ? 12 : 0);
-                }
-                return new Date(date[0], date[1] - 1, date[2], hour, minute) < new Date();
-            }
-
-            // Hide rides that have already departed
-            const upcoming = allRows.filter(row => {
-                const past = hasLeft(row);
-                row.hidden = past;
-                return !past;
-            });
-
             let page = 1;
 
             function render() {
                 const sort = byId('sortBy').value;
-                const list = upcoming.slice();
+                const list = allRows.slice();
 
                 list.sort((a, b) => {
                     if (sort === 'fare') return a.dataset.fare - b.dataset.fare;
@@ -306,15 +291,11 @@
                 page = Math.min(page, pages);
                 const start = (page - 1) * PER_PAGE;
 
-                upcoming.forEach(row => row.hidden = true);
                 list.forEach((row, i) => {
                     tbody.appendChild(row);
                     row.hidden = i < start || i >= start + PER_PAGE;
                 });
 
-                byId('rideCard').hidden = list.length === 0;
-                byId('noMatch').hidden = list.length > 0;
-                byId('pager').hidden = list.length === 0;
                 byId('pageInfo').textContent = 'Showing ' + (start + 1) + ' to ' +
                     Math.min(start + PER_PAGE, list.length) + ' of ' + list.length + ' rides';
 

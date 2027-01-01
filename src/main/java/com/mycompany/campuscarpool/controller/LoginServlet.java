@@ -5,6 +5,7 @@
 package com.mycompany.campuscarpool.controller;
 
 import com.mycompany.campuscarpool.dao.UserDAO;
+import com.mycompany.campuscarpool.filter.AuthFilter;
 import com.mycompany.campuscarpool.model.UserModel;
 import com.mycompany.campuscarpool.util.PasswordUtil;
 import jakarta.servlet.ServletException;
@@ -32,7 +33,7 @@ public class LoginServlet extends HttpServlet {
     @Override
     protected void doPost(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
 
-        String email = request.getParameter("email") == null ? "" : request.getParameter("email").trim();
+        String email = request.getParameter("email") == null ? "" : request.getParameter("email").trim().toLowerCase();
         String password = request.getParameter("password") == null ? "" : request.getParameter("password").trim();
 
         // SRS Use Case 2 - Ex1: Blank fields check
@@ -54,22 +55,29 @@ public class LoginServlet extends HttpServlet {
                 return;
             }
 
-            // Create session and store User object
+            // Prevent session fixation by rotating session ID on authentication
+            HttpSession oldSession = request.getSession(false);
+            if (oldSession != null) {
+                oldSession.invalidate();
+            }
             HttpSession session = request.getSession(true);
             session.setAttribute("user", user);
             session.setAttribute("role", user.getRole());
+            AuthFilter.ensureCsrfToken(session);
 
-            // Role-based redirect
+            // Role-based redirect directly to dashboard servlets
             String contextPath = request.getContextPath();
-            switch (user.getRole()) {
+            String role = user.getRole() == null ? "" : user.getRole().toLowerCase();
+            switch (role) {
                 case "driver":
-                    response.sendRedirect(contextPath + "/driver/dashboard.jsp");
+                    response.sendRedirect(contextPath + "/driver/dashboard");
                     break;
                 case "passenger":
-                    response.sendRedirect(contextPath + "/passenger/dashboard.jsp");
+                    response.sendRedirect(contextPath + "/passenger/dashboard");
                     break;
                 case "security_admin":
-                    response.sendRedirect(contextPath + "/admin/dashboard.jsp");
+                case "security admin":
+                    response.sendRedirect(contextPath + "/admin/dashboard");
                     break;
                 default:
                     session.invalidate();

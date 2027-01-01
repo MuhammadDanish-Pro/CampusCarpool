@@ -157,6 +157,11 @@ public class CreateRouteServlet extends HttpServlet {
                 request.getRequestDispatcher("/driver/createRoute.jsp").forward(request, response);
                 return;
             }
+            if (fare.stripTrailingZeros().scale() > 2) {
+                request.setAttribute("errorMessage", "Fare can have at most 2 decimal places.");
+                request.getRequestDispatcher("/driver/createRoute.jsp").forward(request, response);
+                return;
+            }
 
             // 4. Populate JavaBean and persist via DAO
             RouteModel route = new RouteModel();

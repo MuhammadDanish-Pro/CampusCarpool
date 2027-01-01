@@ -5,14 +5,14 @@
 --%>
 
 <%@page contentType="text/html" pageEncoding="UTF-8"%>
+<%@taglib prefix="c" uri="jakarta.tags.core"%>
 <%@page import="java.util.List"%>
-<%@page import="com.mycompany.campuscarpool.model.UserModel"%>
 <%@page import="com.mycompany.campuscarpool.model.DriverApplicationModel"%>
 <%
-    UserModel currentUser = (UserModel) session.getAttribute("user");
-    String displayIdentity = (currentUser != null && currentUser.getFullName() != null)
-            ? currentUser.getFullName()
-            : "Administrator";
+    if (request.getAttribute("pendingList") == null) {
+        response.sendRedirect(request.getContextPath() + "/admin/pending-drivers");
+        return;
+    }
     List<DriverApplicationModel> pendingList = (List<DriverApplicationModel>) request.getAttribute("pendingList");
 %>
 <!DOCTYPE html>
@@ -49,7 +49,7 @@
             </div>
 
             <nav class="flex-1 space-y-1 p-4 text-sm font-medium">
-                <a href="${pageContext.request.contextPath}/admin/dashboard.jsp"
+                <a href="${pageContext.request.contextPath}/admin/dashboard"
                    class="flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-zinc-400 transition-colors hover:bg-white/5 hover:text-white">
                     <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                         <rect width="7" height="9" x="3" y="3" rx="1"/><rect width="7" height="5" x="14" y="3" rx="1"/><rect width="7" height="9" x="14" y="12" rx="1"/><rect width="7" height="5" x="3" y="16" rx="1"/>
@@ -82,7 +82,7 @@
             <div class="border-t border-white/10 p-4">
                 <div class="mb-3 rounded-xl bg-white/5 px-3.5 py-2.5">
                     <p class="text-[11px] font-medium text-zinc-500">Administrator</p>
-                    <p class="truncate text-xs font-semibold text-white"><%= displayIdentity %></p>
+                    <p class="truncate text-xs font-semibold text-white"><c:out value="${not empty sessionScope.user.fullName ? sessionScope.user.fullName : 'Administrator'}"/></p>
                 </div>
                 <a href="${pageContext.request.contextPath}/logout"
                    class="flex w-full items-center justify-center gap-2 rounded-xl border border-white/10 px-3.5 py-2 text-xs font-semibold text-zinc-300 transition-colors hover:border-red-500/40 hover:bg-red-500/10 hover:text-red-300">
@@ -109,17 +109,17 @@
             </header>
 
             <main class="mx-auto w-full max-w-6xl flex-1 space-y-6 p-6 lg:p-8">
-                <% if (request.getAttribute("successMessage") != null) { %>
+                <c:if test="${not empty successMessage}">
                 <div class="rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-3.5 text-sm font-medium text-emerald-800">
-                    ${successMessage}
+                    <c:out value="${successMessage}"/>
                 </div>
-                <% } %>
+                </c:if>
 
-                <% if (request.getAttribute("errorMessage") != null) { %>
+                <c:if test="${not empty errorMessage}">
                 <div class="rounded-2xl border border-red-200 bg-red-50 px-4 py-3.5 text-sm font-medium text-red-800">
-                    ${errorMessage}
+                    <c:out value="${errorMessage}"/>
                 </div>
-                <% } %>
+                </c:if>
 
                 <section class="overflow-hidden rounded-2xl border border-zinc-200/80 bg-white">
                     <div class="flex flex-wrap items-center justify-between gap-3 border-b border-zinc-100 px-6 py-4">
@@ -151,40 +151,43 @@
                                 </tr>
                             </thead>
                             <tbody class="divide-y divide-zinc-100">
-                                <% if (pendingList == null || pendingList.isEmpty()) { %>
-                                <tr>
-                                    <td colspan="6" class="px-6 py-12 text-center text-sm text-zinc-500">
-                                        ${emptyMessage != null ? emptyMessage : "No pending driver applications found"}
-                                    </td>
-                                </tr>
-                                <% } else {
-                                    for (DriverApplicationModel item : pendingList) { %>
-                                <tr class="app-row transition-colors hover:bg-zinc-50/80">
-                                    <td class="px-6 py-4 font-mono font-semibold text-zinc-700">#<%= item.getApplicationId() %></td>
-                                    <td class="px-6 py-4">
-                                        <p class="font-semibold text-zinc-950"><%= item.getDriverName() %></p>
-                                        <p class="text-[11px] text-zinc-500"><%= item.getDriverStudentStaffId() %> &middot; <%= item.getDriverEmail() %></p>
-                                    </td>
-                                    <td class="px-6 py-4">
-                                        <p class="font-medium text-zinc-900"><%= item.getVehicleModel() %> (<%= item.getVehicleColor() %>)</p>
-                                        <p class="font-mono text-[11px] text-zinc-500"><%= item.getVehiclePlateNumber() %></p>
-                                    </td>
-                                    <td class="submitted-at whitespace-nowrap px-6 py-4 text-zinc-600"><%= item.getSubmittedAt() %></td>
-                                    <td class="px-6 py-4">
-                                        <span class="inline-flex items-center gap-1.5 rounded-full bg-amber-50 px-2.5 py-0.5 text-[11px] font-semibold text-amber-700">
-                                            <span class="h-1.5 w-1.5 rounded-full bg-amber-500"></span>
-                                            <%= item.getStatus() %>
-                                        </span>
-                                    </td>
-                                    <td class="px-6 py-4 text-right">
-                                        <a href="${pageContext.request.contextPath}/admin/pending-drivers?id=<%= item.getApplicationId() %>"
-                                           class="inline-flex items-center rounded-xl bg-zinc-950 px-3.5 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-zinc-800">
-                                            Review
-                                        </a>
-                                    </td>
-                                </tr>
-                                <%  }
-                                   } %>
+                                <c:choose>
+                                    <c:when test="${empty pendingList}">
+                                        <tr>
+                                            <td colspan="6" class="px-6 py-12 text-center text-sm text-zinc-500">
+                                                <c:out value="${not empty emptyMessage ? emptyMessage : 'No pending driver applications found'}"/>
+                                            </td>
+                                        </tr>
+                                    </c:when>
+                                    <c:otherwise>
+                                        <c:forEach var="item" items="${pendingList}">
+                                            <tr class="app-row transition-colors hover:bg-zinc-50/80">
+                                                <td class="px-6 py-4 font-mono font-semibold text-zinc-700">#${item.applicationId}</td>
+                                                <td class="px-6 py-4">
+                                                    <p class="font-semibold text-zinc-950"><c:out value="${item.driverName}"/></p>
+                                                    <p class="text-[11px] text-zinc-500"><c:out value="${item.driverStudentStaffId}"/> &middot; <c:out value="${item.driverEmail}"/></p>
+                                                </td>
+                                                <td class="px-6 py-4">
+                                                    <p class="font-medium text-zinc-900"><c:out value="${item.vehicleModel}"/> (<c:out value="${item.vehicleColor}"/>)</p>
+                                                    <p class="font-mono text-[11px] text-zinc-500"><c:out value="${item.vehiclePlateNumber}"/></p>
+                                                </td>
+                                                <td class="submitted-at whitespace-nowrap px-6 py-4 text-zinc-600"><c:out value="${item.submittedAt}"/></td>
+                                                <td class="px-6 py-4">
+                                                    <span class="inline-flex items-center gap-1.5 rounded-full bg-amber-50 px-2.5 py-0.5 text-[11px] font-semibold text-amber-700">
+                                                        <span class="h-1.5 w-1.5 rounded-full bg-amber-500"></span>
+                                                        <c:out value="${item.status}"/>
+                                                    </span>
+                                                </td>
+                                                <td class="px-6 py-4 text-right">
+                                                    <a href="${pageContext.request.contextPath}/admin/pending-drivers?id=${item.applicationId}"
+                                                       class="inline-flex items-center rounded-xl bg-zinc-950 px-3.5 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-zinc-800">
+                                                        Review
+                                                    </a>
+                                                </td>
+                                            </tr>
+                                        </c:forEach>
+                                    </c:otherwise>
+                                </c:choose>
                             </tbody>
                         </table>
                     </div>

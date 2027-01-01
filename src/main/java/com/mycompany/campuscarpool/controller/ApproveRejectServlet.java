@@ -27,6 +27,11 @@ public class ApproveRejectServlet extends HttpServlet {
     private final DriverApplicationDAO dao = new DriverApplicationDAO();
 
     @Override
+    protected void doGet(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
+        response.sendRedirect(request.getContextPath() + "/admin/pending-drivers");
+    }
+
+    @Override
     protected void doPost(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
 
         HttpSession session = request.getSession(false);
